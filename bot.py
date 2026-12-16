@@ -11,18 +11,18 @@ from datetime import datetime
 os.environ['TZ'] = 'Asia/Irkutsk'
 time.tzset()
 
-# ============ НАСТРОЙКИ ============
+# ============ ГЌГЂГ‘Г’ГђГЋГ‰ГЉГ€ ============
 TOKEN = "vk1.a.dXbMAD22QoV24KxhdN6CmsGK2K2VlN2c2rtWrTuF_eTkAFviLwswDgFUGxNd-YSJcdN2AX0ce0X-dC7KKYTVGTwa5RbWlCYjD71Thk3OU-zObZVitnA2cymn0JO6uKgMUh3XJJkKPpTfKzhE83eUcnXWZFGViVI8LNvbq8UHOOHTEceRvnJSpKHGdA1C6P0lC293FJ4E2XMF8yFBzDzz1Q"
-MASTER_IDS = [754797024]  # ВСТАВЬ СВОЙ ID
+MASTER_IDS = [754797024]  # Г‚Г‘Г’ГЂГ‚Гњ Г‘Г‚ГЋГ‰ ID
 APPOINTMENTS_FILE = "appointments.csv"
 SERVICES_FILE = "services.csv"
 SCHEDULE_FILE = "schedule.csv"
 ADDRESS_FILE = "address.txt"
 BLOCKED_FILE = "blocked_slots.csv"
-REMINDER_HOURS = 24      # за сколько часов напоминать клиенту
-REMINDER_CHECK_MIN = 15  # как часто проверять напоминания (в минутах)
+REMINDER_HOURS = 24      # Г§Г  Г±ГЄГ®Г«ГјГЄГ® Г·Г Г±Г®Гў Г­Г ГЇГ®Г¬ГЁГ­Г ГІГј ГЄГ«ГЁГҐГ­ГІГі
+REMINDER_CHECK_MIN = 15  # ГЄГ ГЄ Г·Г Г±ГІГ® ГЇГ°Г®ГўГҐГ°ГїГІГј Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГї (Гў Г¬ГЁГ­ГіГІГ Гµ)
 
-# ============ СОСТОЯНИЯ ============
+# ============ Г‘ГЋГ‘Г’ГЋГџГЌГ€Гџ ============
 STATE_START = 'start'
 STATE_AWAITING_SERVICE = 'awaiting_service'
 STATE_AWAITING_DATE = 'awaiting_date'
@@ -39,20 +39,20 @@ STATE_M_BOOK_DATE = 'm_book_date'
 STATE_M_BOOK_TIME = 'm_book_time'
 STATE_M_BOOK_NAME = 'm_book_name'
 STATE_M_BOOK_PHONE = 'm_book_phone'
-STATE_MASTER_WAITING_MOVE = 'master_waiting_move'          # NEW: перенос записи
-STATE_CLIENT_CANCEL_CHOICE = 'client_cancel_choice'         # NEW: выбор записи клиента
-STATE_CLIENT_CANCEL_CONFIRM = 'client_cancel_confirm'       # NEW: подтверждение отмены
+STATE_MASTER_WAITING_MOVE = 'master_waiting_move'          # NEW: ГЇГҐГ°ГҐГ­Г®Г± Г§Г ГЇГЁГ±ГЁ
+STATE_CLIENT_CANCEL_CHOICE = 'client_cancel_choice'         # NEW: ГўГ»ГЎГ®Г° Г§Г ГЇГЁГ±ГЁ ГЄГ«ГЁГҐГ­ГІГ 
+STATE_CLIENT_CANCEL_CONFIRM = 'client_cancel_confirm'       # NEW: ГЇГ®Г¤ГІГўГҐГ°Г¦Г¤ГҐГ­ГЁГҐ Г®ГІГ¬ГҐГ­Г»
 
 user_data = {}
 master_schedule = {}
 blocked_slots = set()
 last_appointments = []
 pending_questions = []
-REMINDER_VK = None  # vk-объект для фонового потока напоминаний
+REMINDER_VK = None  # vk-Г®ГЎГєГҐГЄГІ Г¤Г«Гї ГґГ®Г­Г®ГўГ®ГЈГ® ГЇГ®ГІГ®ГЄГ  Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГ©
 
-LOCK = threading.RLock()  # чтобы напоминания и основной цикл не писали в файлы одновременно
+LOCK = threading.RLock()  # Г·ГІГ®ГЎГ» Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГї ГЁ Г®Г±Г­Г®ГўГ­Г®Г© Г¶ГЁГЄГ« Г­ГҐ ГЇГЁГ±Г Г«ГЁ Гў ГґГ Г©Г«Г» Г®Г¤Г­Г®ГўГ°ГҐГ¬ГҐГ­Г­Г®
 
-# ============ ДАТЫ ============
+# ============ Г„ГЂГ’Г› ============
 def normalize_date(date_str):
     date_str = str(date_str).strip()
     for fmt in ("%d.%m.%Y", "%d.%m.%y"):
@@ -78,27 +78,27 @@ def vk_link(vk_id):
     return None
 
 def get_full_dt(row):
-    """Дата+время записи как объект datetime."""
+    """Г„Г ГІГ +ГўГ°ГҐГ¬Гї Г§Г ГЇГЁГ±ГЁ ГЄГ ГЄ Г®ГЎГєГҐГЄГІ datetime."""
     try:
         return datetime.strptime(f"{row[3].strip()} {row[4].strip()}", "%d.%m.%Y %H:%M")
     except (ValueError, IndexError, AttributeError):
         return None
 
-# ============ ФАЙЛЫ ============
+# ============ Г”ГЂГ‰Г‹Г› ============
 def init_files():
     if not os.path.isfile(SERVICES_FILE):
         with open(SERVICES_FILE, 'w', newline='', encoding='utf-8-sig') as f:
-            csv.writer(f, delimiter=';').writerow(['Услуга', 'Цена'])
+            csv.writer(f, delimiter=';').writerow(['Г“Г±Г«ГіГЈГ ', 'Г–ГҐГ­Г '])
     if not os.path.isfile(APPOINTMENTS_FILE):
         with open(APPOINTMENTS_FILE, 'w', newline='', encoding='utf-8-sig') as f:
             csv.writer(f, delimiter=';').writerow(
-                ['Имя', 'Телефон', 'Услуга', 'Дата', 'Время', 'ID ВК', 'Подтверждено', 'Напомнено'])
+                ['Г€Г¬Гї', 'Г’ГҐГ«ГҐГґГ®Г­', 'Г“Г±Г«ГіГЈГ ', 'Г„Г ГІГ ', 'Г‚Г°ГҐГ¬Гї', 'ID Г‚ГЉ', 'ГЏГ®Г¤ГІГўГҐГ°Г¦Г¤ГҐГ­Г®', 'ГЌГ ГЇГ®Г¬Г­ГҐГ­Г®'])
 
 def get_address():
     if os.path.isfile(ADDRESS_FILE):
         with open(ADDRESS_FILE, 'r', encoding='utf-8') as f:
             return f.read().strip()
-    return "Адрес пока не указан."
+    return "ГЂГ¤Г°ГҐГ± ГЇГ®ГЄГ  Г­ГҐ ГіГЄГ Г§Г Г­."
 
 def save_address(addr):
     with open(ADDRESS_FILE, 'w', encoding='utf-8') as f:
@@ -109,7 +109,7 @@ def load_schedule():
     master_schedule = {}
     if not os.path.isfile(SCHEDULE_FILE):
         with open(SCHEDULE_FILE, 'w', newline='', encoding='utf-8-sig') as f:
-            csv.writer(f, delimiter=';').writerow(['Дата', 'Время'])
+            csv.writer(f, delimiter=';').writerow(['Г„Г ГІГ ', 'Г‚Г°ГҐГ¬Гї'])
         return
     with open(SCHEDULE_FILE, 'r', newline='', encoding='utf-8-sig') as f:
         reader = csv.reader(f, delimiter=';')
@@ -123,7 +123,7 @@ def load_schedule():
             norm_date = normalize_date(row[0])
             time_str = row[1].strip()
             if not norm_date:
-                print("Пропущена строка с неверной датой:", row[0])
+                print("ГЏГ°Г®ГЇГіГ№ГҐГ­Г  Г±ГІГ°Г®ГЄГ  Г± Г­ГҐГўГҐГ°Г­Г®Г© Г¤Г ГІГ®Г©:", row[0])
                 continue
             if norm_date not in master_schedule:
                 master_schedule[norm_date] = []
@@ -135,7 +135,7 @@ def load_schedule():
 def save_schedule_to_file():
     with open(SCHEDULE_FILE, 'w', newline='', encoding='utf-8-sig') as f:
         writer = csv.writer(f, delimiter=';')
-        writer.writerow(['Дата', 'Время'])
+        writer.writerow(['Г„Г ГІГ ', 'Г‚Г°ГҐГ¬Гї'])
         for date_str, times in master_schedule.items():
             for t in times:
                 writer.writerow([date_str, t])
@@ -177,8 +177,8 @@ def clear_schedule():
 
 def get_schedule_list():
     if not master_schedule:
-        return "График пока не задан."
-    lines = ["График:"]
+        return "ГѓГ°Г ГґГЁГЄ ГЇГ®ГЄГ  Г­ГҐ Г§Г Г¤Г Г­."
+    lines = ["ГѓГ°Г ГґГЁГЄ:"]
     for date_str in sorted(master_schedule.keys(), key=lambda x: datetime.strptime(x, "%d.%m.%Y")):
         lines.append(f"{date_str}: {', '.join(master_schedule[date_str])}")
     return "\n".join(lines)
@@ -198,13 +198,13 @@ def cleanup_past_dates():
     blocked_slots = {(d, t) for d, t in blocked_slots if d in master_schedule}
     if removed:
         save_schedule_to_file()
-        print("Автоочистка: удалены прошедшие даты:", ", ".join(removed))
+        print("ГЂГўГІГ®Г®Г·ГЁГ±ГІГЄГ : ГіГ¤Г Г«ГҐГ­Г» ГЇГ°Г®ГёГҐГ¤ГёГЁГҐ Г¤Г ГІГ»:", ", ".join(removed))
     if old_blocked != blocked_slots:
         save_blocked_slots()
     return removed
 
 def cleanup_past_appointments():
-    """Удаляет записи клиентов с прошедшими датами. Вызывается при запуске бота."""
+    """Г“Г¤Г Г«ГїГҐГІ Г§Г ГЇГЁГ±ГЁ ГЄГ«ГЁГҐГ­ГІГ®Гў Г± ГЇГ°Г®ГёГҐГ¤ГёГЁГ¬ГЁ Г¤Г ГІГ Г¬ГЁ. Г‚Г»Г§Г»ГўГ ГҐГІГ±Гї ГЇГ°ГЁ Г§Г ГЇГіГ±ГЄГҐ ГЎГ®ГІГ ."""
     with LOCK:
         rows = read_appointments()
         today_obj = get_today()
@@ -220,10 +220,10 @@ def cleanup_past_appointments():
                 kept.append(row)
         if removed:
             rewrite_appointments(kept)
-            print(f"Автоочистка: удалено записей с прошедшими датами: {removed}")
+            print(f"ГЂГўГІГ®Г®Г·ГЁГ±ГІГЄГ : ГіГ¤Г Г«ГҐГ­Г® Г§Г ГЇГЁГ±ГҐГ© Г± ГЇГ°Г®ГёГҐГ¤ГёГЁГ¬ГЁ Г¤Г ГІГ Г¬ГЁ: {removed}")
         return removed
 
-# ============ УСЛУГИ ============
+# ============ Г“Г‘Г‹Г“ГѓГ€ ============
 def get_services():
     services = []
     with open(SERVICES_FILE, 'r', newline='', encoding='utf-8-sig') as f:
@@ -246,12 +246,12 @@ def delete_service(name):
     new_services = [s for s in services if s['name'].lower() != name.lower()]
     with open(SERVICES_FILE, 'w', newline='', encoding='utf-8-sig') as f:
         writer = csv.writer(f, delimiter=';')
-        writer.writerow(['Услуга', 'Цена'])
+        writer.writerow(['Г“Г±Г«ГіГЈГ ', 'Г–ГҐГ­Г '])
         for s in new_services:
             writer.writerow([s['name'], s['price']])
     return len(services) != len(new_services)
 
-# ============ ЗАПИСИ ============
+# ============ Г‡ГЂГЏГ€Г‘Г€ ============
 def get_busy_times(date_str):
     busy = []
     if not os.path.isfile(APPOINTMENTS_FILE):
@@ -306,7 +306,7 @@ def rewrite_appointments(rows):
     with LOCK:
         with open(APPOINTMENTS_FILE, 'w', newline='', encoding='utf-8-sig') as f:
             writer = csv.writer(f, delimiter=';')
-            writer.writerow(['Имя', 'Телефон', 'Услуга', 'Дата', 'Время', 'ID ВК', 'Подтверждено', 'Напомнено'])
+            writer.writerow(['Г€Г¬Гї', 'Г’ГҐГ«ГҐГґГ®Г­', 'Г“Г±Г«ГіГЈГ ', 'Г„Г ГІГ ', 'Г‚Г°ГҐГ¬Гї', 'ID Г‚ГЉ', 'ГЏГ®Г¤ГІГўГҐГ°Г¦Г¤ГҐГ­Г®', 'ГЌГ ГЇГ®Г¬Г­ГҐГ­Г®'])
             for row in rows:
                 while len(row) < 8:
                     row.append('')
@@ -344,7 +344,7 @@ def delete_appointment_by_index(idx):
     return None
 
 def move_appointment(idx, new_date, new_time):
-    """Переносит запись из списка last_appointments на новую дату/время."""
+    """ГЏГҐГ°ГҐГ­Г®Г±ГЁГІ Г§Г ГЇГЁГ±Гј ГЁГ§ Г±ГЇГЁГ±ГЄГ  last_appointments Г­Г  Г­Г®ГўГіГѕ Г¤Г ГІГі/ГўГ°ГҐГ¬Гї."""
     global last_appointments
     if not (1 <= idx <= len(last_appointments)):
         return None
@@ -355,15 +355,15 @@ def move_appointment(idx, new_date, new_time):
             if r[3] == row[3] and r[4] == row[4] and r[0] == row[0]:
                 r[3] = new_date
                 r[4] = new_time
-                r[6] = ''  # сбрасываем подтверждение
-                r[7] = ''  # сбрасываем напоминание
+                r[6] = ''  # Г±ГЎГ°Г Г±Г»ГўГ ГҐГ¬ ГЇГ®Г¤ГІГўГҐГ°Г¦Г¤ГҐГ­ГЁГҐ
+                r[7] = ''  # Г±ГЎГ°Г Г±Г»ГўГ ГҐГ¬ Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГҐ
                 rewrite_appointments(rows)
                 return r
     return None
 
-# ============ НАПОМИНАНИЯ (фоновый поток) ============
+# ============ ГЌГЂГЏГЋГЊГ€ГЌГЂГЌГ€Гџ (ГґГ®Г­Г®ГўГ»Г© ГЇГ®ГІГ®ГЄ) ============
 def run_reminders_once():
-    """Отправляет напоминания по записям, которые наступают в ближайшие REMINDER_HOURS часов."""
+    """ГЋГІГЇГ°Г ГўГ«ГїГҐГІ Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГї ГЇГ® Г§Г ГЇГЁГ±ГїГ¬, ГЄГ®ГІГ®Г°Г»ГҐ Г­Г Г±ГІГіГЇГ ГѕГІ Гў ГЎГ«ГЁГ¦Г Г©ГёГЁГҐ REMINDER_HOURS Г·Г Г±Г®Гў."""
     global REMINDER_VK
     if REMINDER_VK is None:
         return
@@ -381,31 +381,31 @@ def run_reminders_once():
                 continue
             vk_id = row[5].strip() if len(row) > 5 else ''
             if not vk_id.isdigit():
-                continue  # запись без ID ВК (внесена вручную) — напоминание не отправить
-            if row[7] == 'да':
-                continue  # напоминание уже отправлено
-            row[7] = 'да'
+                continue  # Г§Г ГЇГЁГ±Гј ГЎГҐГ§ ID Г‚ГЉ (ГўГ­ГҐГ±ГҐГ­Г  ГўГ°ГіГ·Г­ГіГѕ) В— Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГҐ Г­ГҐ Г®ГІГЇГ°Г ГўГЁГІГј
+            if row[7] == 'Г¤Г ':
+                continue  # Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГҐ ГіГ¦ГҐ Г®ГІГЇГ°Г ГўГ«ГҐГ­Г®
+            row[7] = 'Г¤Г '
             changed = True
             to_send.append((int(vk_id), row))
         if changed:
             rewrite_appointments(rows)
     for uid_, row in to_send:
         addr = get_address()
-        status = "Вы подтверждены ?" if row[6] == 'да' else \
-                 "Напишите «+», чтобы подтвердить, или «не смогу», чтобы отменить."
+        status = "Г‚Г» ГЇГ®Г¤ГІГўГҐГ°Г¦Г¤ГҐГ­Г» ?" if row[6] == 'Г¤Г ' else \
+                 "ГЌГ ГЇГЁГёГЁГІГҐ В«+В», Г·ГІГ®ГЎГ» ГЇГ®Г¤ГІГўГҐГ°Г¤ГЁГІГј, ГЁГ«ГЁ В«Г­ГҐ Г±Г¬Г®ГЈГіВ», Г·ГІГ®ГЎГ» Г®ГІГ¬ГҐГ­ГЁГІГј."
         send(REMINDER_VK, uid_,
-             f"{row[0]}, напоминаем о вашей записи!\n"
-             f"Услуга: {row[2]}\nКогда: {row[3]} в {row[4]}\nАдрес: {addr}\n\n{status}",
+             f"{row[0]}, Г­Г ГЇГ®Г¬ГЁГ­Г ГҐГ¬ Г® ГўГ ГёГҐГ© Г§Г ГЇГЁГ±ГЁ!\n"
+             f"Г“Г±Г«ГіГЈГ : {row[2]}\nГЉГ®ГЈГ¤Г : {row[3]} Гў {row[4]}\nГЂГ¤Г°ГҐГ±: {addr}\n\n{status}",
              kb_client_confirm())
 
 def reminders_loop():
-    time.sleep(15)  # даём боту стартовать
+    time.sleep(15)  # Г¤Г ВёГ¬ ГЎГ®ГІГі Г±ГІГ Г°ГІГ®ГўГ ГІГј
     last_cleanup_day = ''
     while True:
         try:
             run_reminders_once()
         except Exception as e:
-            print("Ошибка напоминаний:", e)
+            print("ГЋГёГЁГЎГЄГ  Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГ©:", e)
         today_str = datetime.now().strftime("%d.%m.%Y")
         if today_str != last_cleanup_day:
             try:
@@ -413,10 +413,10 @@ def reminders_loop():
                 cleanup_past_appointments()
                 last_cleanup_day = today_str
             except Exception as e:
-                print("Ошибка дневной очистки:", e)
+                print("ГЋГёГЁГЎГЄГ  Г¤Г­ГҐГўГ­Г®Г© Г®Г·ГЁГ±ГІГЄГЁ:", e)
         time.sleep(REMINDER_CHECK_MIN * 60)
 
-# ============ СКРЫТЫЕ СЛОТЫ ============
+# ============ Г‘ГЉГђГ›Г’Г›Г… Г‘Г‹ГЋГ’Г› ============
 def block_slot(date_str, time_str):
     if date_str not in master_schedule or time_str not in master_schedule[date_str]:
         return False
@@ -434,12 +434,12 @@ def unblock_slot(date_str, time_str):
 def get_blocked_list():
     if not blocked_slots:
         return None
-    lines = ["Скрытые слоты:"]
+    lines = ["Г‘ГЄГ°Г»ГІГ»ГҐ Г±Г«Г®ГІГ»:"]
     for d, t in sorted(blocked_slots, key=lambda x: (datetime.strptime(x[0], "%d.%m.%Y"), x[1])):
         lines.append(f"{d} {t}")
     return "\n".join(lines)
 
-# ============ СВОБОДНЫЕ ДАТЫ ============
+# ============ Г‘Г‚ГЋГЃГЋГ„ГЌГ›Г… Г„ГЂГ’Г› ============
 def get_free_dates_list():
     today_obj = get_today()
     valid_dates = []
@@ -459,63 +459,63 @@ def build_dates_message():
     dates = get_free_dates_list()
     if not dates:
         return None
-    text = "Свободные даты:\n" + ",\n".join(dates)
-    text += "\n\nНапишите нужную дату цифрами, например: 05.12.2026 (или 5.12)"
+    text = "Г‘ГўГ®ГЎГ®Г¤Г­Г»ГҐ Г¤Г ГІГ»:\n" + ",\n".join(dates)
+    text += "\n\nГЌГ ГЇГЁГёГЁГІГҐ Г­ГіГ¦Г­ГіГѕ Г¤Г ГІГі Г¶ГЁГґГ°Г Г¬ГЁ, Г­Г ГЇГ°ГЁГ¬ГҐГ°: 05.12.2026 (ГЁГ«ГЁ 5.12)"
     return text
 
 def kb_cancel_only():
     kb = VkKeyboard(one_time=False)
-    kb.add_button("Отмена", color=VkKeyboardColor.NEGATIVE)
+    kb.add_button("ГЋГІГ¬ГҐГ­Г ", color=VkKeyboardColor.NEGATIVE)
     return kb
 
 def kb_client_confirm():
     kb = VkKeyboard(one_time=False)
     kb.add_button("+", color=VkKeyboardColor.POSITIVE)
-    kb.add_button("не смогу", color=VkKeyboardColor.NEGATIVE)
+    kb.add_button("Г­ГҐ Г±Г¬Г®ГЈГі", color=VkKeyboardColor.NEGATIVE)
     return kb
 
-# ============ КЛАВИАТУРЫ ============
+# ============ ГЉГ‹ГЂГ‚Г€ГЂГ’Г“ГђГ› ============
 def kb_main():
     kb = VkKeyboard(one_time=False)
-    kb.add_button("Записаться", color=VkKeyboardColor.POSITIVE)
-    kb.add_button("Прайс", color=VkKeyboardColor.PRIMARY)
+    kb.add_button("Г‡Г ГЇГЁГ±Г ГІГјГ±Гї", color=VkKeyboardColor.POSITIVE)
+    kb.add_button("ГЏГ°Г Г©Г±", color=VkKeyboardColor.PRIMARY)
     kb.add_line()
-    kb.add_button("Адрес", color=VkKeyboardColor.SECONDARY)
-    kb.add_button("Вопрос мастеру", color=VkKeyboardColor.SECONDARY)
+    kb.add_button("ГЂГ¤Г°ГҐГ±", color=VkKeyboardColor.SECONDARY)
+    kb.add_button("Г‚Г®ГЇГ°Г®Г± Г¬Г Г±ГІГҐГ°Гі", color=VkKeyboardColor.SECONDARY)
     kb.add_line()
-    kb.add_button("Отменить запись", color=VkKeyboardColor.NEGATIVE)
+    kb.add_button("ГЋГІГ¬ГҐГ­ГЁГІГј Г§Г ГЇГЁГ±Гј", color=VkKeyboardColor.NEGATIVE)
     return kb
 
 def kb_master_main():
     kb = VkKeyboard(one_time=False)
-    kb.add_button("Мои записи", color=VkKeyboardColor.PRIMARY)
-    kb.add_button("Записать клиента", color=VkKeyboardColor.POSITIVE)
+    kb.add_button("ГЊГ®ГЁ Г§Г ГЇГЁГ±ГЁ", color=VkKeyboardColor.PRIMARY)
+    kb.add_button("Г‡Г ГЇГЁГ±Г ГІГј ГЄГ«ГЁГҐГ­ГІГ ", color=VkKeyboardColor.POSITIVE)
     kb.add_line()
-    kb.add_button("Задать график", color=VkKeyboardColor.SECONDARY)
-    kb.add_button("График", color=VkKeyboardColor.SECONDARY)
+    kb.add_button("Г‡Г Г¤Г ГІГј ГЈГ°Г ГґГЁГЄ", color=VkKeyboardColor.SECONDARY)
+    kb.add_button("ГѓГ°Г ГґГЁГЄ", color=VkKeyboardColor.SECONDARY)
     kb.add_line()
-    kb.add_button("Выходной", color=VkKeyboardColor.NEGATIVE)
-    kb.add_button("Скрыть слот", color=VkKeyboardColor.NEGATIVE)
+    kb.add_button("Г‚Г»ГµГ®Г¤Г­Г®Г©", color=VkKeyboardColor.NEGATIVE)
+    kb.add_button("Г‘ГЄГ°Г»ГІГј Г±Г«Г®ГІ", color=VkKeyboardColor.NEGATIVE)
     kb.add_line()
-    kb.add_button("Вернуть слот", color=VkKeyboardColor.SECONDARY)
-    kb.add_button("Скрытые слоты", color=VkKeyboardColor.SECONDARY)
+    kb.add_button("Г‚ГҐГ°Г­ГіГІГј Г±Г«Г®ГІ", color=VkKeyboardColor.SECONDARY)
+    kb.add_button("Г‘ГЄГ°Г»ГІГ»ГҐ Г±Г«Г®ГІГ»", color=VkKeyboardColor.SECONDARY)
     kb.add_line()
-    kb.add_button("Услуги", color=VkKeyboardColor.SECONDARY)
-    kb.add_button("Вопросы", color=VkKeyboardColor.PRIMARY)
+    kb.add_button("Г“Г±Г«ГіГЈГЁ", color=VkKeyboardColor.SECONDARY)
+    kb.add_button("Г‚Г®ГЇГ°Г®Г±Г»", color=VkKeyboardColor.PRIMARY)
     kb.add_line()
-    kb.add_button("Очистить график", color=VkKeyboardColor.NEGATIVE)
+    kb.add_button("ГЋГ·ГЁГ±ГІГЁГІГј ГЈГ°Г ГґГЁГЄ", color=VkKeyboardColor.NEGATIVE)
     return kb
 
 def kb_services(services):
     kb = VkKeyboard(one_time=False)
     for i, s in enumerate(services):
-        label = f"{s['name'][:20]} ({s['price']}р)"
+        label = f"{s['name'][:20]} ({s['price']}Г°)"
         kb.add_button(label, payload={'service': s['name']})
         if (i + 1) % 3 == 0:
             kb.add_line()
     if len(services) % 3 != 0:
         kb.add_line()
-    kb.add_button("Отмена", color=VkKeyboardColor.NEGATIVE)
+    kb.add_button("ГЋГІГ¬ГҐГ­Г ", color=VkKeyboardColor.NEGATIVE)
     return kb
 
 def kb_times(date_str):
@@ -530,10 +530,10 @@ def kb_times(date_str):
             kb.add_line()
     if len(free) % 3 != 0:
         kb.add_line()
-    kb.add_button("Отмена", color=VkKeyboardColor.NEGATIVE)
+    kb.add_button("ГЋГІГ¬ГҐГ­Г ", color=VkKeyboardColor.NEGATIVE)
     return kb
 
-# ============ ОТПРАВКА ============
+# ============ ГЋГ’ГЏГђГЂГ‚ГЉГЂ ============
 def send(vk, user_id, text, kb=None, forward_messages=None):
     for attempt in range(3):
         try:
@@ -545,11 +545,11 @@ def send(vk, user_id, text, kb=None, forward_messages=None):
             vk.messages.send(**params)
             return
         except Exception as e:
-            print(f"Ошибка отправки (попытка {attempt + 1}):", e)
+            print(f"ГЋГёГЁГЎГЄГ  Г®ГІГЇГ°Г ГўГЄГЁ (ГЇГ®ГЇГ»ГІГЄГ  {attempt + 1}):", e)
             time.sleep(2)
-    print("Сообщение так и не ушло:", text[:50])
+    print("Г‘Г®Г®ГЎГ№ГҐГ­ГЁГҐ ГІГ ГЄ ГЁ Г­ГҐ ГіГёГ«Г®:", text[:50])
 
-# ============ ПРИЁМ СООБЩЕНИЙ С ПЕРЕПОДКЛЮЧЕНИЕМ ============
+# ============ ГЏГђГ€ВЁГЊ Г‘ГЋГЋГЃГ™Г…ГЌГ€Г‰ Г‘ ГЏГ…ГђГ…ГЏГЋГ„ГЉГ‹ГћГ—Г…ГЌГ€Г…ГЊ ============
 def listen_events(vk_session):
     longpoll = VkLongPoll(vk_session)
     while True:
@@ -557,11 +557,11 @@ def listen_events(vk_session):
             for event in longpoll.listen():
                 yield event
         except Exception as e:
-            print("Разрыв соединения, переподключаюсь:", e)
+            print("ГђГ Г§Г°Г»Гў Г±Г®ГҐГ¤ГЁГ­ГҐГ­ГЁГї, ГЇГҐГ°ГҐГЇГ®Г¤ГЄГ«ГѕГ·Г ГѕГ±Гј:", e)
             time.sleep(3)
             longpoll = VkLongPoll(vk_session)
 
-# ============ ПАРСИНГ ГРАФИКА ============
+# ============ ГЏГЂГђГ‘Г€ГЌГѓ ГѓГђГЂГ”Г€ГЉГЂ ============
 def parse_schedule_input(raw_text):
     result = {}
     items = raw_text.split(',')
@@ -590,7 +590,7 @@ def parse_schedule_input(raw_text):
         result[norm_date].extend(slots)
     return result if result else None
 
-# ============ ПАРСИНГ "ДАТА ВРЕМЯ" ============
+# ============ ГЏГЂГђГ‘Г€ГЌГѓ "Г„ГЂГ’ГЂ Г‚ГђГ…ГЊГџ" ============
 def parse_date_time(raw_text):
     parts = raw_text.replace(':', ' ').split()
     if not parts:
@@ -611,9 +611,9 @@ def parse_date_time(raw_text):
         return date_str, None
     return date_str, t
 
-# ============ ПОИСК ЗАПИСИ КЛИЕНТА ПО ЕГО ID ============
+# ============ ГЏГЋГ€Г‘ГЉ Г‡ГЂГЏГ€Г‘Г€ ГЉГ‹Г€Г…ГЌГ’ГЂ ГЏГЋ Г…ГѓГЋ ID ============
 def get_client_appointments(uid):
-    """Будущие записи клиента по его vk_id, отсортированные от ближайшей."""
+    """ГЃГіГ¤ГіГ№ГЁГҐ Г§Г ГЇГЁГ±ГЁ ГЄГ«ГЁГҐГ­ГІГ  ГЇГ® ГҐГЈГ® vk_id, Г®ГІГ±Г®Г°ГІГЁГ°Г®ГўГ Г­Г­Г»ГҐ Г®ГІ ГЎГ«ГЁГ¦Г Г©ГёГҐГ©."""
     now = datetime.now()
     result = []
     with LOCK:
@@ -624,7 +624,7 @@ def get_client_appointments(uid):
                     result.append(row)
     return sort_appointments(result)
 
-# ============ ГЛАВНЫЙ ЦИКЛ ============
+# ============ ГѓГ‹ГЂГ‚ГЌГ›Г‰ Г–Г€ГЉГ‹ ============
 def main():
     global REMINDER_VK, last_appointments
     init_files()
@@ -636,7 +636,7 @@ def main():
     vk = vk_session.get_api()
     REMINDER_VK = vk
     threading.Thread(target=reminders_loop, daemon=True).start()
-    print("Бот запущен (с напоминаниями)...")
+    print("ГЃГ®ГІ Г§Г ГЇГіГ№ГҐГ­ (Г± Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГїГ¬ГЁ)...")
 
     for event in listen_events(vk_session):
         if event.type != VkEventType.MESSAGE_NEW or not event.to_me or not event.text:
@@ -656,46 +656,46 @@ def main():
                 except Exception:
                     pass
 
-        # ================= МАСТЕР =================
+        # ================= ГЊГЂГ‘Г’Г…Гђ =================
         if uid in MASTER_IDS:
-            if text == "отмена" and user_data.get(uid, {}).get('state') in (
+            if text == "Г®ГІГ¬ГҐГ­Г " and user_data.get(uid, {}).get('state') in (
                     STATE_M_BOOK_SERVICE, STATE_M_BOOK_DATE,
                     STATE_M_BOOK_TIME, STATE_M_BOOK_NAME, STATE_M_BOOK_PHONE,
                     STATE_MASTER_WAITING_BLOCK, STATE_MASTER_WAITING_UNBLOCK,
                     STATE_MASTER_WAITING_MOVE):
                 user_data[uid] = {'state': STATE_START}
-                send(vk, uid, "Отменила. Возвращаюсь в меню.", kb_master_main())
+                send(vk, uid, "ГЋГІГ¬ГҐГ­ГЁГ«Г . Г‚Г®Г§ГўГ°Г Г№Г ГѕГ±Гј Гў Г¬ГҐГ­Гѕ.", kb_master_main())
                 continue
 
-            if text in ("привет", "меню"):
-                send(vk, uid, "Привет, Мастер! Выберите действие:", kb_master_main())
+            if text in ("ГЇГ°ГЁГўГҐГІ", "Г¬ГҐГ­Гѕ"):
+                send(vk, uid, "ГЏГ°ГЁГўГҐГІ, ГЊГ Г±ГІГҐГ°! Г‚Г»ГЎГҐГ°ГЁГІГҐ Г¤ГҐГ©Г±ГІГўГЁГҐ:", kb_master_main())
                 continue
 
-            if text.startswith("адрес "):
+            if text.startswith("Г Г¤Г°ГҐГ± "):
                 addr = raw_text[6:].strip()
                 save_address(addr)
-                send(vk, uid, f"Адрес сохранен: {addr}")
+                send(vk, uid, f"ГЂГ¤Г°ГҐГ± Г±Г®ГµГ°Г Г­ГҐГ­: {addr}")
                 continue
 
-            if text.startswith("перенести"):
-                arg = raw_text[len("перенести"):].strip()
+            if text.startswith("ГЇГҐГ°ГҐГ­ГҐГ±ГІГЁ"):
+                arg = raw_text[len("ГЇГҐГ°ГҐГ­ГҐГ±ГІГЁ"):].strip()
                 if not last_appointments:
-                    send(vk, uid, "Сначала откройте список записей («Мои записи»), "
-                                  "затем напишите: перенести номер\nНапример: перенести 2")
+                    send(vk, uid, "Г‘Г­Г Г·Г Г«Г  Г®ГІГЄГ°Г®Г©ГІГҐ Г±ГЇГЁГ±Г®ГЄ Г§Г ГЇГЁГ±ГҐГ© (В«ГЊГ®ГЁ Г§Г ГЇГЁГ±ГЁВ»), "
+                                  "Г§Г ГІГҐГ¬ Г­Г ГЇГЁГёГЁГІГҐ: ГЇГҐГ°ГҐГ­ГҐГ±ГІГЁ Г­Г®Г¬ГҐГ°\nГЌГ ГЇГ°ГЁГ¬ГҐГ°: ГЇГҐГ°ГҐГ­ГҐГ±ГІГЁ 2")
                     continue
                 if not arg.isdigit():
-                    send(vk, uid, f"Укажите номер записи от 1 до {len(last_appointments)}.\n"
-                                  "Список: «Мои записи».")
+                    send(vk, uid, f"Г“ГЄГ Г¦ГЁГІГҐ Г­Г®Г¬ГҐГ° Г§Г ГЇГЁГ±ГЁ Г®ГІ 1 Г¤Г® {len(last_appointments)}.\n"
+                                  "Г‘ГЇГЁГ±Г®ГЄ: В«ГЊГ®ГЁ Г§Г ГЇГЁГ±ГЁВ».")
                     continue
                 idx = int(arg)
                 if not (1 <= idx <= len(last_appointments)):
-                    send(vk, uid, f"Записи с номером {idx} нет в текущем списке.\n"
-                                  "Откройте актуальный: «Мои записи».")
+                    send(vk, uid, f"Г‡Г ГЇГЁГ±ГЁ Г± Г­Г®Г¬ГҐГ°Г®Г¬ {idx} Г­ГҐГІ Гў ГІГҐГЄГіГ№ГҐГ¬ Г±ГЇГЁГ±ГЄГҐ.\n"
+                                  "ГЋГІГЄГ°Г®Г©ГІГҐ Г ГЄГІГіГ Г«ГјГ­Г»Г©: В«ГЊГ®ГЁ Г§Г ГЇГЁГ±ГЁВ».")
                     continue
                 user_data[uid] = {'state': STATE_MASTER_WAITING_MOVE, 'move_idx': idx}
                 row = last_appointments[idx - 1]
-                send(vk, uid, f"Переносим запись №{idx}: {row[0]}, {row[2]} ({row[3]} {row[4]}).\n"
-                              "Напишите новую дату и время: 05.12.2026 15:00 (или 5.12 15)",
+                send(vk, uid, f"ГЏГҐГ°ГҐГ­Г®Г±ГЁГ¬ Г§Г ГЇГЁГ±Гј В№{idx}: {row[0]}, {row[2]} ({row[3]} {row[4]}).\n"
+                              "ГЌГ ГЇГЁГёГЁГІГҐ Г­Г®ГўГіГѕ Г¤Г ГІГі ГЁ ГўГ°ГҐГ¬Гї: 05.12.2026 15:00 (ГЁГ«ГЁ 5.12 15)",
                      kb_cancel_only())
                 continue
 
@@ -704,48 +704,48 @@ def main():
             if m_state == STATE_MASTER_WAITING_MOVE:
                 date_str, time_str = parse_date_time(raw_text)
                 if not date_str:
-                    send(vk, uid, "Не поняла дату. Формат: 05.12.2026 15:00", kb_cancel_only())
+                    send(vk, uid, "ГЌГҐ ГЇГ®Г­ГїГ«Г  Г¤Г ГІГі. Г”Г®Г°Г¬Г ГІ: 05.12.2026 15:00", kb_cancel_only())
                     continue
                 if not time_str:
-                    send(vk, uid, "Укажите и время. Формат: 05.12.2026 15:00 (или 5.12 15)", kb_cancel_only())
+                    send(vk, uid, "Г“ГЄГ Г¦ГЁГІГҐ ГЁ ГўГ°ГҐГ¬Гї. Г”Г®Г°Г¬Г ГІ: 05.12.2026 15:00 (ГЁГ«ГЁ 5.12 15)", kb_cancel_only())
                     continue
                 if date_str not in master_schedule:
-                    send(vk, uid, f"Даты {date_str} нет в графике. Напишите другую.", kb_cancel_only())
+                    send(vk, uid, f"Г„Г ГІГ» {date_str} Г­ГҐГІ Гў ГЈГ°Г ГґГЁГЄГҐ. ГЌГ ГЇГЁГёГЁГІГҐ Г¤Г°ГіГЈГіГѕ.", kb_cancel_only())
                     continue
                 if time_str not in master_schedule[date_str]:
-                    send(vk, uid, f"Слота {time_str} на {date_str} нет в графике.\n"
-                                  f"Доступные: {', '.join(master_schedule[date_str])}", kb_cancel_only())
+                    send(vk, uid, f"Г‘Г«Г®ГІГ  {time_str} Г­Г  {date_str} Г­ГҐГІ Гў ГЈГ°Г ГґГЁГЄГҐ.\n"
+                                  f"Г„Г®Г±ГІГіГЇГ­Г»ГҐ: {', '.join(master_schedule[date_str])}", kb_cancel_only())
                     continue
                 if (date_str, time_str) in blocked_slots:
-                    send(vk, uid, "Этот слот скрыт. Сначала верните его («Вернуть слот»).", kb_cancel_only())
+                    send(vk, uid, "ГќГІГ®ГІ Г±Г«Г®ГІ Г±ГЄГ°Г»ГІ. Г‘Г­Г Г·Г Г«Г  ГўГҐГ°Г­ГЁГІГҐ ГҐГЈГ® (В«Г‚ГҐГ°Г­ГіГІГј Г±Г«Г®ГІВ»).", kb_cancel_only())
                     continue
                 if time_str in get_busy_times(date_str):
-                    send(vk, uid, f"На {date_str} {time_str} уже есть другая запись. Выберите другое время.", kb_cancel_only())
+                    send(vk, uid, f"ГЌГ  {date_str} {time_str} ГіГ¦ГҐ ГҐГ±ГІГј Г¤Г°ГіГЈГ Гї Г§Г ГЇГЁГ±Гј. Г‚Г»ГЎГҐГ°ГЁГІГҐ Г¤Г°ГіГЈГ®ГҐ ГўГ°ГҐГ¬Гї.", kb_cancel_only())
                     continue
                 idx = user_data[uid].get('move_idx')
                 moved = move_appointment(idx, date_str, time_str)
                 user_data[uid] = {'state': STATE_START}
                 if not moved:
-                    send(vk, uid, "Не удалось перенести запись. Откройте «Мои записи» и попробуйте снова.", kb_master_main())
+                    send(vk, uid, "ГЌГҐ ГіГ¤Г Г«Г®Г±Гј ГЇГҐГ°ГҐГ­ГҐГ±ГІГЁ Г§Г ГЇГЁГ±Гј. ГЋГІГЄГ°Г®Г©ГІГҐ В«ГЊГ®ГЁ Г§Г ГЇГЁГ±ГЁВ» ГЁ ГЇГ®ГЇГ°Г®ГЎГіГ©ГІГҐ Г±Г­Г®ГўГ .", kb_master_main())
                     continue
-                send(vk, uid, f"Перенесла! Теперь запись:\n{moved[0]}, {moved[2]} — {date_str} в {time_str}\n"
-                              "Клиенту отправлено уведомление, напоминание придёт по новому времени.",
+                send(vk, uid, f"ГЏГҐГ°ГҐГ­ГҐГ±Г«Г ! Г’ГҐГЇГҐГ°Гј Г§Г ГЇГЁГ±Гј:\n{moved[0]}, {moved[2]} В— {date_str} Гў {time_str}\n"
+                              "ГЉГ«ГЁГҐГ­ГІГі Г®ГІГЇГ°Г ГўГ«ГҐГ­Г® ГіГўГҐГ¤Г®Г¬Г«ГҐГ­ГЁГҐ, Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГҐ ГЇГ°ГЁГ¤ВёГІ ГЇГ® Г­Г®ГўГ®Г¬Гі ГўГ°ГҐГ¬ГҐГ­ГЁ.",
                      kb_master_main())
                 vk_id = moved[5].strip() if len(moved) > 5 else ''
                 if vk_id.isdigit():
                     send(vk, int(vk_id),
-                         f"{moved[0]}, ваша запись перенесена!\n"
-                         f"Услуга: {moved[2]}\nНовое время: {date_str} в {time_str}\nАдрес: {get_address()}",
+                         f"{moved[0]}, ГўГ ГёГ  Г§Г ГЇГЁГ±Гј ГЇГҐГ°ГҐГ­ГҐГ±ГҐГ­Г !\n"
+                         f"Г“Г±Г«ГіГЈГ : {moved[2]}\nГЌГ®ГўГ®ГҐ ГўГ°ГҐГ¬Гї: {date_str} Гў {time_str}\nГЂГ¤Г°ГҐГ±: {get_address()}",
                          kb_main())
                 continue
 
-            if text == "записать клиента" or text == "записать":
+            if text == "Г§Г ГЇГЁГ±Г ГІГј ГЄГ«ГЁГҐГ­ГІГ " or text == "Г§Г ГЇГЁГ±Г ГІГј":
                 services = get_services()
                 if not services:
-                    send(vk, uid, "Сначала добавьте услуги (команда «Услуги»).")
+                    send(vk, uid, "Г‘Г­Г Г·Г Г«Г  Г¤Г®ГЎГ ГўГјГІГҐ ГіГ±Г«ГіГЈГЁ (ГЄГ®Г¬Г Г­Г¤Г  В«Г“Г±Г«ГіГЈГЁВ»).")
                 else:
                     user_data[uid] = {'state': STATE_M_BOOK_SERVICE}
-                    send(vk, uid, "Записываю клиента. Выберите услугу:", kb_services(services))
+                    send(vk, uid, "Г‡Г ГЇГЁГ±Г»ГўГ Гѕ ГЄГ«ГЁГҐГ­ГІГ . Г‚Г»ГЎГҐГ°ГЁГІГҐ ГіГ±Г«ГіГЈГі:", kb_services(services))
                 continue
 
             if m_state == STATE_M_BOOK_SERVICE:
@@ -761,32 +761,32 @@ def main():
                     user_data[uid] = {'state': STATE_M_BOOK_DATE, 'service': chosen_service}
                     dates_msg = build_dates_message()
                     if dates_msg:
-                        send(vk, uid, f"Услуга: {chosen_service}.\n\n{dates_msg}", kb_cancel_only())
+                        send(vk, uid, f"Г“Г±Г«ГіГЈГ : {chosen_service}.\n\n{dates_msg}", kb_cancel_only())
                     else:
                         user_data[uid] = {'state': STATE_START}
-                        send(vk, uid, "Свободных дат нет. Задайте график.", kb_master_main())
+                        send(vk, uid, "Г‘ГўГ®ГЎГ®Г¤Г­Г»Гµ Г¤Г ГІ Г­ГҐГІ. Г‡Г Г¤Г Г©ГІГҐ ГЈГ°Г ГґГЁГЄ.", kb_master_main())
                 else:
-                    send(vk, uid, "Выберите услугу из кнопок.", kb_services(get_services()))
+                    send(vk, uid, "Г‚Г»ГЎГҐГ°ГЁГІГҐ ГіГ±Г«ГіГЈГі ГЁГ§ ГЄГ­Г®ГЇГ®ГЄ.", kb_services(get_services()))
                 continue
 
             if m_state == STATE_M_BOOK_DATE:
                 norm = normalize_date(raw_text)
                 if not norm:
-                    send(vk, uid, "Не поняла дату. Например: 05.12.2026 или 5.12", kb_cancel_only())
+                    send(vk, uid, "ГЌГҐ ГЇГ®Г­ГїГ«Г  Г¤Г ГІГі. ГЌГ ГЇГ°ГЁГ¬ГҐГ°: 05.12.2026 ГЁГ«ГЁ 5.12", kb_cancel_only())
                     continue
                 if norm < datetime.now().strftime("%d.%m.%Y"):
-                    send(vk, uid, f"Дата {norm} уже прошла. Напишите будущую.", kb_cancel_only())
+                    send(vk, uid, f"Г„Г ГІГ  {norm} ГіГ¦ГҐ ГЇГ°Г®ГёГ«Г . ГЌГ ГЇГЁГёГЁГІГҐ ГЎГіГ¤ГіГ№ГіГѕ.", kb_cancel_only())
                     continue
                 if norm not in master_schedule:
-                    send(vk, uid, "Такой даты нет в графике. Напишите другую или добавьте её в график.", kb_cancel_only())
+                    send(vk, uid, "Г’Г ГЄГ®Г© Г¤Г ГІГ» Г­ГҐГІ Гў ГЈГ°Г ГґГЁГЄГҐ. ГЌГ ГЇГЁГёГЁГІГҐ Г¤Г°ГіГЈГіГѕ ГЁГ«ГЁ Г¤Г®ГЎГ ГўГјГІГҐ ГҐВё Гў ГЈГ°Г ГґГЁГЄ.", kb_cancel_only())
                     continue
                 free = get_free_times(norm)
                 if not free:
-                    send(vk, uid, f"На {norm} всё занято. Напишите другую дату.", kb_cancel_only())
+                    send(vk, uid, f"ГЌГ  {norm} ГўГ±Вё Г§Г Г­ГїГІГ®. ГЌГ ГЇГЁГёГЁГІГҐ Г¤Г°ГіГЈГіГѕ Г¤Г ГІГі.", kb_cancel_only())
                     continue
                 user_data[uid]['date'] = norm
                 user_data[uid]['state'] = STATE_M_BOOK_TIME
-                send(vk, uid, f"Дата: {norm}. Выберите время:", kb_times(norm))
+                send(vk, uid, f"Г„Г ГІГ : {norm}. Г‚Г»ГЎГҐГ°ГЁГІГҐ ГўГ°ГҐГ¬Гї:", kb_times(norm))
                 continue
 
             if m_state == STATE_M_BOOK_TIME:
@@ -800,17 +800,17 @@ def main():
                     if chosen_time in free:
                         user_data[uid]['time'] = chosen_time
                         user_data[uid]['state'] = STATE_M_BOOK_NAME
-                        send(vk, uid, f"Время: {chosen_time}.\nИмя клиента:")
+                        send(vk, uid, f"Г‚Г°ГҐГ¬Гї: {chosen_time}.\nГ€Г¬Гї ГЄГ«ГЁГҐГ­ГІГ :")
                     else:
-                        send(vk, uid, "Это время уже занято. Выберите другое:", kb_times(user_data[uid]['date']))
+                        send(vk, uid, "ГќГІГ® ГўГ°ГҐГ¬Гї ГіГ¦ГҐ Г§Г Г­ГїГІГ®. Г‚Г»ГЎГҐГ°ГЁГІГҐ Г¤Г°ГіГЈГ®ГҐ:", kb_times(user_data[uid]['date']))
                 else:
-                    send(vk, uid, "Выберите время из кнопок.", kb_times(user_data[uid]['date']))
+                    send(vk, uid, "Г‚Г»ГЎГҐГ°ГЁГІГҐ ГўГ°ГҐГ¬Гї ГЁГ§ ГЄГ­Г®ГЇГ®ГЄ.", kb_times(user_data[uid]['date']))
                 continue
 
             if m_state == STATE_M_BOOK_NAME:
                 user_data[uid]['name'] = raw_text
                 user_data[uid]['state'] = STATE_M_BOOK_PHONE
-                send(vk, uid, f"Приятно познакомиться, {raw_text}!\nТелефон клиента:")
+                send(vk, uid, f"ГЏГ°ГЁГїГІГ­Г® ГЇГ®Г§Г­Г ГЄГ®Г¬ГЁГІГјГ±Гї, {raw_text}!\nГ’ГҐГ«ГҐГґГ®Г­ ГЄГ«ГЁГҐГ­ГІГ :")
                 continue
 
             if m_state == STATE_M_BOOK_PHONE:
@@ -818,32 +818,32 @@ def main():
                 data['phone'] = raw_text
                 save_appointment(data)
                 note = "" if str(data.get('vk_id', '')).strip().isdigit() else \
-                    "\nВнимание: у клиента нет ID ВК — напоминание ему отправить не получится."
+                    "\nГ‚Г­ГЁГ¬Г Г­ГЁГҐ: Гі ГЄГ«ГЁГҐГ­ГІГ  Г­ГҐГІ ID Г‚ГЉ В— Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГҐ ГҐГ¬Гі Г®ГІГЇГ°Г ГўГЁГІГј Г­ГҐ ГЇГ®Г«ГіГ·ГЁГІГ±Гї."
                 send(vk, uid,
-                     f"Записала!\nУслуга: {data['service']}\nДата: {data['date']}\n"
-                     f"Время: {data['time']}\nКлиент: {data['name']} ({data['phone']}){note}",
+                     f"Г‡Г ГЇГЁГ±Г Г«Г !\nГ“Г±Г«ГіГЈГ : {data['service']}\nГ„Г ГІГ : {data['date']}\n"
+                     f"Г‚Г°ГҐГ¬Гї: {data['time']}\nГЉГ«ГЁГҐГ­ГІ: {data['name']} ({data['phone']}){note}",
                      kb_master_main())
                 user_data[uid] = {'state': STATE_START}
                 continue
 
-            # ===== ВОПРОСЫ КЛИЕНТОВ =====
-            if text == "вопросы":
+            # ===== Г‚ГЋГЏГђГЋГ‘Г› ГЉГ‹Г€Г…ГЌГ’ГЋГ‚ =====
+            if text == "ГўГ®ГЇГ°Г®Г±Г»":
                 if not pending_questions:
-                    send(vk, uid, "Новых вопросов нет.", kb_master_main())
+                    send(vk, uid, "ГЌГ®ГўГ»Гµ ГўГ®ГЇГ°Г®Г±Г®Гў Г­ГҐГІ.", kb_master_main())
                 else:
-                    msg = "Вопросы клиентов:\n"
+                    msg = "Г‚Г®ГЇГ°Г®Г±Г» ГЄГ«ГЁГҐГ­ГІГ®Гў:\n"
                     for i, q in enumerate(pending_questions, start=1):
                         link = vk_link(q['client'])
                         who = f"ID {q['client']}" + (f", {link}" if link else "")
                         msg += f"#{i}. {who}\n   {q['text'][:100]}\n"
-                    msg += "\nОтветить: ответ номер текст\nНапример: ответ 1 Да, приходите в 15:00"
+                    msg += "\nГЋГІГўГҐГІГЁГІГј: Г®ГІГўГҐГІ Г­Г®Г¬ГҐГ° ГІГҐГЄГ±ГІ\nГЌГ ГЇГ°ГЁГ¬ГҐГ°: Г®ГІГўГҐГІ 1 Г„Г , ГЇГ°ГЁГµГ®Г¤ГЁГІГҐ Гў 15:00"
                     send(vk, uid, msg, kb_master_main())
                 continue
 
-            if text == "ответ" or text.startswith("ответ "):
-                arg = raw_text[len("ответ"):].strip()
+            if text == "Г®ГІГўГҐГІ" or text.startswith("Г®ГІГўГҐГІ "):
+                arg = raw_text[len("Г®ГІГўГҐГІ"):].strip()
                 if not pending_questions:
-                    send(vk, uid, "Новых вопросов нет.", kb_master_main())
+                    send(vk, uid, "ГЌГ®ГўГ»Гµ ГўГ®ГЇГ°Г®Г±Г®Гў Г­ГҐГІ.", kb_master_main())
                     continue
                 parts = arg.split()
                 qnum = None
@@ -854,183 +854,183 @@ def main():
                 elif len(pending_questions) == 1:
                     qnum = 1
                 if not qnum:
-                    send(vk, uid, f"Укажите номер вопроса от 1 до {len(pending_questions)}.\nСписок: «Вопросы».", kb_master_main())
+                    send(vk, uid, f"Г“ГЄГ Г¦ГЁГІГҐ Г­Г®Г¬ГҐГ° ГўГ®ГЇГ°Г®Г±Г  Г®ГІ 1 Г¤Г® {len(pending_questions)}.\nГ‘ГЇГЁГ±Г®ГЄ: В«Г‚Г®ГЇГ°Г®Г±Г»В».", kb_master_main())
                     continue
                 if not reply_text:
-                    send(vk, uid, "Добавьте текст ответа.\nНапример: ответ 1 Да, приходите в 15:00", kb_master_main())
+                    send(vk, uid, "Г„Г®ГЎГ ГўГјГІГҐ ГІГҐГЄГ±ГІ Г®ГІГўГҐГІГ .\nГЌГ ГЇГ°ГЁГ¬ГҐГ°: Г®ГІГўГҐГІ 1 Г„Г , ГЇГ°ГЁГµГ®Г¤ГЁГІГҐ Гў 15:00", kb_master_main())
                     continue
                 q = pending_questions.pop(qnum - 1)
                 cid = q['client']
-                send(vk, cid, f"Ответ мастера по вашему вопросу:\n{reply_text}", kb_main())
-                send(vk, uid, f"Ответ отправлен клиенту ID {cid}. Осталось вопросов: {len(pending_questions)}.", kb_master_main())
+                send(vk, cid, f"ГЋГІГўГҐГІ Г¬Г Г±ГІГҐГ°Г  ГЇГ® ГўГ ГёГҐГ¬Гі ГўГ®ГЇГ°Г®Г±Гі:\n{reply_text}", kb_main())
+                send(vk, uid, f"ГЋГІГўГҐГІ Г®ГІГЇГ°Г ГўГ«ГҐГ­ ГЄГ«ГЁГҐГ­ГІГі ID {cid}. ГЋГ±ГІГ Г«Г®Г±Гј ГўГ®ГЇГ°Г®Г±Г®Гў: {len(pending_questions)}.", kb_master_main())
                 continue
 
-            if text == "скрыть слот":
+            if text == "Г±ГЄГ°Г»ГІГј Г±Г«Г®ГІ":
                 user_data[uid] = {'state': STATE_MASTER_WAITING_BLOCK}
-                send(vk, uid, "Напишите дату и время слота.\nНапример: 05.12.2026 14:00 (или 5.12 14)",
+                send(vk, uid, "ГЌГ ГЇГЁГёГЁГІГҐ Г¤Г ГІГі ГЁ ГўГ°ГҐГ¬Гї Г±Г«Г®ГІГ .\nГЌГ ГЇГ°ГЁГ¬ГҐГ°: 05.12.2026 14:00 (ГЁГ«ГЁ 5.12 14)",
                      kb_cancel_only())
                 continue
 
             if m_state == STATE_MASTER_WAITING_BLOCK:
                 date_str, time_str = parse_date_time(raw_text)
                 if not date_str:
-                    send(vk, uid, "Не поняла дату. Например: 05.12.2026 14:00", kb_cancel_only())
+                    send(vk, uid, "ГЌГҐ ГЇГ®Г­ГїГ«Г  Г¤Г ГІГі. ГЌГ ГЇГ°ГЁГ¬ГҐГ°: 05.12.2026 14:00", kb_cancel_only())
                     continue
                 if not time_str:
-                    send(vk, uid, "Не поняла время. Укажите и дату, и время: 05.12.2026 14:00", kb_cancel_only())
+                    send(vk, uid, "ГЌГҐ ГЇГ®Г­ГїГ«Г  ГўГ°ГҐГ¬Гї. Г“ГЄГ Г¦ГЁГІГҐ ГЁ Г¤Г ГІГі, ГЁ ГўГ°ГҐГ¬Гї: 05.12.2026 14:00", kb_cancel_only())
                     continue
                 if date_str not in master_schedule:
-                    send(vk, uid, f"Даты {date_str} нет в графике.", kb_master_main())
+                    send(vk, uid, f"Г„Г ГІГ» {date_str} Г­ГҐГІ Гў ГЈГ°Г ГґГЁГЄГҐ.", kb_master_main())
                     user_data[uid] = {'state': STATE_START}
                     continue
                 if time_str not in master_schedule[date_str]:
-                    send(vk, uid, f"Слота {time_str} на {date_str} нет в графике.\n"
-                                  f"Доступные слоты: {', '.join(master_schedule[date_str])}", kb_master_main())
+                    send(vk, uid, f"Г‘Г«Г®ГІГ  {time_str} Г­Г  {date_str} Г­ГҐГІ Гў ГЈГ°Г ГґГЁГЄГҐ.\n"
+                                  f"Г„Г®Г±ГІГіГЇГ­Г»ГҐ Г±Г«Г®ГІГ»: {', '.join(master_schedule[date_str])}", kb_master_main())
                     user_data[uid] = {'state': STATE_START}
                     continue
                 if (date_str, time_str) in blocked_slots:
-                    send(vk, uid, f"Слот {date_str} {time_str} уже скрыт.", kb_master_main())
+                    send(vk, uid, f"Г‘Г«Г®ГІ {date_str} {time_str} ГіГ¦ГҐ Г±ГЄГ°Г»ГІ.", kb_master_main())
                     user_data[uid] = {'state': STATE_START}
                     continue
                 if time_str in get_busy_times(date_str):
-                    send(vk, uid, f"На {date_str} {time_str} уже есть запись клиента!\n"
-                                  f"Сначала удалите запись в «Мои записи», потом скрывайте слот.",
+                    send(vk, uid, f"ГЌГ  {date_str} {time_str} ГіГ¦ГҐ ГҐГ±ГІГј Г§Г ГЇГЁГ±Гј ГЄГ«ГЁГҐГ­ГІГ !\n"
+                                  f"Г‘Г­Г Г·Г Г«Г  ГіГ¤Г Г«ГЁГІГҐ Г§Г ГЇГЁГ±Гј Гў В«ГЊГ®ГЁ Г§Г ГЇГЁГ±ГЁВ», ГЇГ®ГІГ®Г¬ Г±ГЄГ°Г»ГўГ Г©ГІГҐ Г±Г«Г®ГІ.",
                          kb_master_main())
                     user_data[uid] = {'state': STATE_START}
                     continue
                 block_slot(date_str, time_str)
-                send(vk, uid, f"Слот {date_str} {time_str} скрыт — клиенты на него записаться не смогут.",
+                send(vk, uid, f"Г‘Г«Г®ГІ {date_str} {time_str} Г±ГЄГ°Г»ГІ В— ГЄГ«ГЁГҐГ­ГІГ» Г­Г  Г­ГҐГЈГ® Г§Г ГЇГЁГ±Г ГІГјГ±Гї Г­ГҐ Г±Г¬Г®ГЈГіГІ.",
                      kb_master_main())
                 user_data[uid] = {'state': STATE_START}
                 continue
 
-            if text == "вернуть слот":
+            if text == "ГўГҐГ°Г­ГіГІГј Г±Г«Г®ГІ":
                 user_data[uid] = {'state': STATE_MASTER_WAITING_UNBLOCK}
                 if not blocked_slots:
-                    send(vk, uid, "Скрытых слотов пока нет.", kb_master_main())
+                    send(vk, uid, "Г‘ГЄГ°Г»ГІГ»Гµ Г±Г«Г®ГІГ®Гў ГЇГ®ГЄГ  Г­ГҐГІ.", kb_master_main())
                     user_data[uid] = {'state': STATE_START}
                 else:
-                    send(vk, uid, "Напишите дату и время слота.\nНапример: 05.12.2026 14:00", kb_cancel_only())
+                    send(vk, uid, "ГЌГ ГЇГЁГёГЁГІГҐ Г¤Г ГІГі ГЁ ГўГ°ГҐГ¬Гї Г±Г«Г®ГІГ .\nГЌГ ГЇГ°ГЁГ¬ГҐГ°: 05.12.2026 14:00", kb_cancel_only())
                 continue
 
             if m_state == STATE_MASTER_WAITING_UNBLOCK:
                 date_str, time_str = parse_date_time(raw_text)
                 if not date_str or not time_str:
-                    send(vk, uid, "Не поняла. Формат: 05.12.2026 14:00", kb_cancel_only())
+                    send(vk, uid, "ГЌГҐ ГЇГ®Г­ГїГ«Г . Г”Г®Г°Г¬Г ГІ: 05.12.2026 14:00", kb_cancel_only())
                     continue
                 if unblock_slot(date_str, time_str):
-                    send(vk, uid, f"Слот {date_str} {time_str} снова доступен для записи.", kb_master_main())
+                    send(vk, uid, f"Г‘Г«Г®ГІ {date_str} {time_str} Г±Г­Г®ГўГ  Г¤Г®Г±ГІГіГЇГҐГ­ Г¤Г«Гї Г§Г ГЇГЁГ±ГЁ.", kb_master_main())
                 else:
-                    send(vk, uid, f"Слот {date_str} {time_str} не найден среди скрытых.\n{get_blocked_list() or 'Скрытых слотов нет.'}",
+                    send(vk, uid, f"Г‘Г«Г®ГІ {date_str} {time_str} Г­ГҐ Г­Г Г©Г¤ГҐГ­ Г±Г°ГҐГ¤ГЁ Г±ГЄГ°Г»ГІГ»Гµ.\n{get_blocked_list() or 'Г‘ГЄГ°Г»ГІГ»Гµ Г±Г«Г®ГІГ®Гў Г­ГҐГІ.'}",
                          kb_master_main())
                 user_data[uid] = {'state': STATE_START}
                 continue
 
-            if text == "скрытые слоты":
+            if text == "Г±ГЄГ°Г»ГІГ»ГҐ Г±Г«Г®ГІГ»":
                 bl = get_blocked_list()
-                send(vk, uid, bl if bl else "Скрытых слотов нет.", kb_master_main())
+                send(vk, uid, bl if bl else "Г‘ГЄГ°Г»ГІГ»Гµ Г±Г«Г®ГІГ®Гў Г­ГҐГІ.", kb_master_main())
                 continue
 
-            if text == "мои записи":
+            if text == "Г¬Г®ГЁ Г§Г ГЇГЁГ±ГЁ":
                 with LOCK:
                     rows = read_appointments()
                 if not rows:
                     last_appointments = []
-                    send(vk, uid, "Записей пока нет.")
+                    send(vk, uid, "Г‡Г ГЇГЁГ±ГҐГ© ГЇГ®ГЄГ  Г­ГҐГІ.")
                 else:
                     rows = sort_appointments(rows)
                     last_appointments = rows
-                    msg = "Записи (от ближайшей):\n"
+                    msg = "Г‡Г ГЇГЁГ±ГЁ (Г®ГІ ГЎГ«ГЁГ¦Г Г©ГёГҐГ©):\n"
                     for i, r in enumerate(rows, start=1):
-                        if r[6] == 'да':
-                            status = "? подтверждена"
-                        elif r[7] == 'да':
-                            status = "? напоминание отправлено, ждём ответа"
+                        if r[6] == 'Г¤Г ':
+                            status = "? ГЇГ®Г¤ГІГўГҐГ°Г¦Г¤ГҐГ­Г "
+                        elif r[7] == 'Г¤Г ':
+                            status = "? Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГҐ Г®ГІГЇГ°Г ГўГ«ГҐГ­Г®, Г¦Г¤ВёГ¬ Г®ГІГўГҐГІГ "
                         else:
-                            status = "—"
-                        msg += f"{i}. {r[3]} {r[4]} — {r[0]} ({r[1]}), {r[2]}  [{status}]\n"
+                            status = "В—"
+                        msg += f"{i}. {r[3]} {r[4]} В— {r[0]} ({r[1]}), {r[2]}  [{status}]\n"
                         link = vk_link(r[5]) if len(r) >= 6 else None
                         if link:
-                            msg += f"   Страница клиента: {link}\n"
+                            msg += f"   Г‘ГІГ°Г Г­ГЁГ¶Г  ГЄГ«ГЁГҐГ­ГІГ : {link}\n"
                         else:
-                            msg += "   Страница клиента: нет (записано вручную)\n"
-                    msg += ("\nУдалить: удалить номер\nПеренести: перенести номер\n"
-                            "Например: перенести 2")
+                            msg += "   Г‘ГІГ°Г Г­ГЁГ¶Г  ГЄГ«ГЁГҐГ­ГІГ : Г­ГҐГІ (Г§Г ГЇГЁГ±Г Г­Г® ГўГ°ГіГ·Г­ГіГѕ)\n"
+                    msg += ("\nГ“Г¤Г Г«ГЁГІГј: ГіГ¤Г Г«ГЁГІГј Г­Г®Г¬ГҐГ°\nГЏГҐГ°ГҐГ­ГҐГ±ГІГЁ: ГЇГҐГ°ГҐГ­ГҐГ±ГІГЁ Г­Г®Г¬ГҐГ°\n"
+                            "ГЌГ ГЇГ°ГЁГ¬ГҐГ°: ГЇГҐГ°ГҐГ­ГҐГ±ГІГЁ 2")
                     send(vk, uid, msg)
                 continue
 
-            if text == "услуги":
+            if text == "ГіГ±Г«ГіГЈГЁ":
                 services = get_services()
                 if services:
-                    msg = "Ваши услуги:\n" + "\n".join(
-                        f"- {s['name']} — {s['price']}р" for s in services)
+                    msg = "Г‚Г ГёГЁ ГіГ±Г«ГіГЈГЁ:\n" + "\n".join(
+                        f"- {s['name']} В— {s['price']}Г°" for s in services)
                 else:
-                    msg = "Услуг пока нет. Добавьте первую: добавить Брови 1000"
-                msg += "\n\nКоманды:\nдобавить Услуга Цена\nудалить Услуга\n(например: добавить Коррекция бровей 1000)"
+                    msg = "Г“Г±Г«ГіГЈ ГЇГ®ГЄГ  Г­ГҐГІ. Г„Г®ГЎГ ГўГјГІГҐ ГЇГҐГ°ГўГіГѕ: Г¤Г®ГЎГ ГўГЁГІГј ГЃГ°Г®ГўГЁ 1000"
+                msg += "\n\nГЉГ®Г¬Г Г­Г¤Г»:\nГ¤Г®ГЎГ ГўГЁГІГј Г“Г±Г«ГіГЈГ  Г–ГҐГ­Г \nГіГ¤Г Г«ГЁГІГј Г“Г±Г«ГіГЈГ \n(Г­Г ГЇГ°ГЁГ¬ГҐГ°: Г¤Г®ГЎГ ГўГЁГІГј ГЉГ®Г°Г°ГҐГЄГ¶ГЁГї ГЎГ°Г®ГўГҐГ© 1000)"
                 send(vk, uid, msg)
                 continue
 
-            if text.startswith("добавить "):
-                arg = raw_text[len("добавить "):].strip()
+            if text.startswith("Г¤Г®ГЎГ ГўГЁГІГј "):
+                arg = raw_text[len("Г¤Г®ГЎГ ГўГЁГІГј "):].strip()
                 parts = arg.split()
                 if len(parts) >= 2:
                     last = parts[-1]
-                    if last.isdigit() or (last[:-1].isdigit() and last.endswith(('р', 'Р'))):
-                        price = last.rstrip('рР')
+                    if last.isdigit() or (last[:-1].isdigit() and last.endswith(('Г°', 'Гђ'))):
+                        price = last.rstrip('Г°Гђ')
                         name = " ".join(parts[:-1])
                     else:
-                        send(vk, uid, "Не поняла цену. Формат: добавить Название Цена\n"
-                                      "Например: добавить Коррекция бровей 1000")
+                        send(vk, uid, "ГЌГҐ ГЇГ®Г­ГїГ«Г  Г¶ГҐГ­Гі. Г”Г®Г°Г¬Г ГІ: Г¤Г®ГЎГ ГўГЁГІГј ГЌГ Г§ГўГ Г­ГЁГҐ Г–ГҐГ­Г \n"
+                                      "ГЌГ ГЇГ°ГЁГ¬ГҐГ°: Г¤Г®ГЎГ ГўГЁГІГј ГЉГ®Г°Г°ГҐГЄГ¶ГЁГї ГЎГ°Г®ГўГҐГ© 1000")
                         continue
                     if name:
                         add_service(name, price)
-                        send(vk, uid, f"Услуга «{name}» добавлена, цена {price}р.")
+                        send(vk, uid, f"Г“Г±Г«ГіГЈГ  В«{name}В» Г¤Г®ГЎГ ГўГ«ГҐГ­Г , Г¶ГҐГ­Г  {price}Г°.")
                     else:
-                        send(vk, uid, "Нужно и название, и цена.\nНапример: добавить Коррекция бровей 1000")
+                        send(vk, uid, "ГЌГіГ¦Г­Г® ГЁ Г­Г Г§ГўГ Г­ГЁГҐ, ГЁ Г¶ГҐГ­Г .\nГЌГ ГЇГ°ГЁГ¬ГҐГ°: Г¤Г®ГЎГ ГўГЁГІГј ГЉГ®Г°Г°ГҐГЄГ¶ГЁГї ГЎГ°Г®ГўГҐГ© 1000")
                 else:
-                    send(vk, uid, "Формат: добавить Название Цена\nНапример: добавить Коррекция бровей 1000")
+                    send(vk, uid, "Г”Г®Г°Г¬Г ГІ: Г¤Г®ГЎГ ГўГЁГІГј ГЌГ Г§ГўГ Г­ГЁГҐ Г–ГҐГ­Г \nГЌГ ГЇГ°ГЁГ¬ГҐГ°: Г¤Г®ГЎГ ГўГЁГІГј ГЉГ®Г°Г°ГҐГЄГ¶ГЁГї ГЎГ°Г®ГўГҐГ© 1000")
                 continue
 
-            if text.startswith("удалить "):
-                arg = raw_text[len("удалить "):].strip()
+            if text.startswith("ГіГ¤Г Г«ГЁГІГј "):
+                arg = raw_text[len("ГіГ¤Г Г«ГЁГІГј "):].strip()
                 parts = arg.split()
                 if len(parts) == 1 and parts[0].isdigit():
                     idx = int(parts[0])
                     row = delete_appointment_by_index(idx)
                     if row:
                         send(vk, uid,
-                             f"Запись удалена: {row[3]} {row[4]} — {row[0]}.\n"
-                             f"Слот на эту дату снова свободен.")
+                             f"Г‡Г ГЇГЁГ±Гј ГіГ¤Г Г«ГҐГ­Г : {row[3]} {row[4]} В— {row[0]}.\n"
+                             f"Г‘Г«Г®ГІ Г­Г  ГЅГІГі Г¤Г ГІГі Г±Г­Г®ГўГ  Г±ГўГ®ГЎГ®Г¤ГҐГ­.")
                         vk_id = row[5].strip() if len(row) > 5 else ''
                         if vk_id.isdigit():
                             send(vk, int(vk_id),
-                                 f"{row[0]}, к сожалению, ваша запись на {row[3]} {row[4]} отменена мастером.\n"
-                                 "Если время не подходит, запишитесь заново: напишите «Записаться».",
+                                 f"{row[0]}, ГЄ Г±Г®Г¦Г Г«ГҐГ­ГЁГѕ, ГўГ ГёГ  Г§Г ГЇГЁГ±Гј Г­Г  {row[3]} {row[4]} Г®ГІГ¬ГҐГ­ГҐГ­Г  Г¬Г Г±ГІГҐГ°Г®Г¬.\n"
+                                 "Г…Г±Г«ГЁ ГўГ°ГҐГ¬Гї Г­ГҐ ГЇГ®Г¤ГµГ®Г¤ГЁГІ, Г§Г ГЇГЁГёГЁГІГҐГ±Гј Г§Г Г­Г®ГўГ®: Г­Г ГЇГЁГёГЁГІГҐ В«Г‡Г ГЇГЁГ±Г ГІГјГ±ГїВ».",
                                  kb_main())
                     else:
                         send(vk, uid,
-                             f"Записи с номером {idx} нет.\n"
-                             f"Посмотрите актуальный список: нажмите «Мои записи».")
+                             f"Г‡Г ГЇГЁГ±ГЁ Г± Г­Г®Г¬ГҐГ°Г®Г¬ {idx} Г­ГҐГІ.\n"
+                             f"ГЏГ®Г±Г¬Г®ГІГ°ГЁГІГҐ Г ГЄГІГіГ Г«ГјГ­Г»Г© Г±ГЇГЁГ±Г®ГЄ: Г­Г Г¦Г¬ГЁГІГҐ В«ГЊГ®ГЁ Г§Г ГЇГЁГ±ГЁВ».")
                     continue
                 if parts:
                     last = parts[-1]
-                    if last.isdigit() or (last[:-1].isdigit() and last.endswith(('р', 'Р'))):
+                    if last.isdigit() or (last[:-1].isdigit() and last.endswith(('Г°', 'Гђ'))):
                         parts = parts[:-1]
                 name = " ".join(parts)
                 if name and delete_service(name):
-                    send(vk, uid, f"Услуга «{name}» удалена.")
+                    send(vk, uid, f"Г“Г±Г«ГіГЈГ  В«{name}В» ГіГ¤Г Г«ГҐГ­Г .")
                 else:
-                    send(vk, uid, f"Услуга «{name}» не найдена. Посмотрите точные названия: «Услуги».")
+                    send(vk, uid, f"Г“Г±Г«ГіГЈГ  В«{name}В» Г­ГҐ Г­Г Г©Г¤ГҐГ­Г . ГЏГ®Г±Г¬Г®ГІГ°ГЁГІГҐ ГІГ®Г·Г­Г»ГҐ Г­Г Г§ГўГ Г­ГЁГї: В«Г“Г±Г«ГіГЈГЁВ».")
                 continue
 
-            if text == "задать график":
+            if text == "Г§Г Г¤Г ГІГј ГЈГ°Г ГґГЁГЄ":
                 user_data[uid] = {'state': STATE_MASTER_WAITING_HOURS}
                 send(vk, uid,
-                     "Напишите даты и слоты через запятую.\n"
-                     "Диапазон: дата начало конец (слоты каждые 2 часа).\n"
-                     "Один слот: дата час.\n\n"
-                     "Пример: 1.12.2026 10 20, 2.12.2026 10 18, 3.12.2026 16\n\n"
-                     "Если дата уже есть в графике, ее слоты будут заменены новыми.")
+                     "ГЌГ ГЇГЁГёГЁГІГҐ Г¤Г ГІГ» ГЁ Г±Г«Г®ГІГ» Г·ГҐГ°ГҐГ§ Г§Г ГЇГїГІГіГѕ.\n"
+                     "Г„ГЁГ ГЇГ Г§Г®Г­: Г¤Г ГІГ  Г­Г Г·Г Г«Г® ГЄГ®Г­ГҐГ¶ (Г±Г«Г®ГІГ» ГЄГ Г¦Г¤Г»ГҐ 2 Г·Г Г±Г ).\n"
+                     "ГЋГ¤ГЁГ­ Г±Г«Г®ГІ: Г¤Г ГІГ  Г·Г Г±.\n\n"
+                     "ГЏГ°ГЁГ¬ГҐГ°: 1.12.2026 10 20, 2.12.2026 10 18, 3.12.2026 16\n\n"
+                     "Г…Г±Г«ГЁ Г¤Г ГІГ  ГіГ¦ГҐ ГҐГ±ГІГј Гў ГЈГ°Г ГґГЁГЄГҐ, ГҐГҐ Г±Г«Г®ГІГ» ГЎГіГ¤ГіГІ Г§Г Г¬ГҐГ­ГҐГ­Г» Г­Г®ГўГ»Г¬ГЁ.")
                 continue
 
             if user_data.get(uid, {}).get('state') == STATE_MASTER_WAITING_HOURS:
@@ -1040,48 +1040,48 @@ def main():
                         master_schedule[date_str] = sorted(set(slots))
                     save_schedule_to_file()
                     preview = "\n".join(f"{d}: {', '.join(master_schedule[d])}" for d in parsed)
-                    send(vk, uid, f"График обновлен.\n\n{preview}", kb_master_main())
+                    send(vk, uid, f"ГѓГ°Г ГґГЁГЄ Г®ГЎГ­Г®ГўГ«ГҐГ­.\n\n{preview}", kb_master_main())
                 else:
-                    send(vk, uid, "Ошибка. Проверьте формат:\n1.12.2026 10 20, 2.12.2026 10 18, 3.12.2026 16")
+                    send(vk, uid, "ГЋГёГЁГЎГЄГ . ГЏГ°Г®ГўГҐГ°ГјГІГҐ ГґГ®Г°Г¬Г ГІ:\n1.12.2026 10 20, 2.12.2026 10 18, 3.12.2026 16")
                 user_data[uid] = {'state': STATE_START}
                 continue
 
-            if text == "график":
+            if text == "ГЈГ°Г ГґГЁГЄ":
                 send(vk, uid, get_schedule_list(), kb_master_main())
                 continue
 
-            if text == "очистить график":
+            if text == "Г®Г·ГЁГ±ГІГЁГІГј ГЈГ°Г ГґГЁГЄ":
                 clear_schedule()
-                send(vk, uid, "График полностью очищен.", kb_master_main())
+                send(vk, uid, "ГѓГ°Г ГґГЁГЄ ГЇГ®Г«Г­Г®Г±ГІГјГѕ Г®Г·ГЁГ№ГҐГ­.", kb_master_main())
                 continue
 
-            if text == "выходной":
+            if text == "ГўГ»ГµГ®Г¤Г­Г®Г©":
                 user_data[uid] = {'state': STATE_MASTER_WAITING_DAYOFF}
-                send(vk, uid, "Напишите дату выходного (например: 25.12.2026).", kb_master_main())
+                send(vk, uid, "ГЌГ ГЇГЁГёГЁГІГҐ Г¤Г ГІГі ГўГ»ГµГ®Г¤Г­Г®ГЈГ® (Г­Г ГЇГ°ГЁГ¬ГҐГ°: 25.12.2026).", kb_master_main())
                 continue
 
             if user_data.get(uid, {}).get('state') == STATE_MASTER_WAITING_DAYOFF:
                 date_str = normalize_date(raw_text)
                 if date_str and add_day_off(date_str):
-                    send(vk, uid, f"{date_str} теперь выходной.", kb_master_main())
+                    send(vk, uid, f"{date_str} ГІГҐГЇГҐГ°Гј ГўГ»ГµГ®Г¤Г­Г®Г©.", kb_master_main())
                 else:
-                    send(vk, uid, f"Дата {raw_text} не найдена в графике.", kb_master_main())
+                    send(vk, uid, f"Г„Г ГІГ  {raw_text} Г­ГҐ Г­Г Г©Г¤ГҐГ­Г  Гў ГЈГ°Г ГґГЁГЄГҐ.", kb_master_main())
                 user_data[uid] = {'state': STATE_START}
                 continue
             continue
 
-        # ================= КЛИЕНТЫ =================
-        if text == "отмена":
+        # ================= ГЉГ‹Г€Г…ГЌГ’Г› =================
+        if text == "Г®ГІГ¬ГҐГ­Г ":
             user_data[uid] = {'state': STATE_START}
-            send(vk, uid, "Хорошо, отменила. Напишите «Записаться», когда будете готовы.", kb_main())
+            send(vk, uid, "Г•Г®Г°Г®ГёГ®, Г®ГІГ¬ГҐГ­ГЁГ«Г . ГЌГ ГЇГЁГёГЁГІГҐ В«Г‡Г ГЇГЁГ±Г ГІГјГ±ГїВ», ГЄГ®ГЈГ¤Г  ГЎГіГ¤ГҐГІГҐ ГЈГ®ГІГ®ГўГ».", kb_main())
             continue
 
-        # --- подтверждение записи по напоминанию ---
-        if text in ("+", "подтверждаю", "приду", "буду"):
+        # --- ГЇГ®Г¤ГІГўГҐГ°Г¦Г¤ГҐГ­ГЁГҐ Г§Г ГЇГЁГ±ГЁ ГЇГ® Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГѕ ---
+        if text in ("+", "ГЇГ®Г¤ГІГўГҐГ°Г¦Г¤Г Гѕ", "ГЇГ°ГЁГ¤Гі", "ГЎГіГ¤Гі"):
             my_appts = get_client_appointments(uid)
             target = None
             for row in my_appts:
-                if row[6] != 'да':
+                if row[6] != 'Г¤Г ':
                     target = row
                     break
             if target:
@@ -1089,33 +1089,33 @@ def main():
                     rows = read_appointments()
                     for r in rows:
                         if r[3] == target[3] and r[4] == target[4] and r[5].strip() == str(uid):
-                            r[6] = 'да'
+                            r[6] = 'Г¤Г '
                             rewrite_appointments(rows)
                             break
-                send(vk, uid, f"Отлично, жду вас {target[3]} в {target[4]}! ??", kb_main())
+                send(vk, uid, f"ГЋГІГ«ГЁГ·Г­Г®, Г¦Г¤Гі ГўГ Г± {target[3]} Гў {target[4]}! ??", kb_main())
                 for mid in MASTER_IDS:
-                    send(vk, mid, f"? Клиент {target[0]} подтвердил запись {target[3]} {target[4]} ({target[2]}).")
+                    send(vk, mid, f"? ГЉГ«ГЁГҐГ­ГІ {target[0]} ГЇГ®Г¤ГІГўГҐГ°Г¤ГЁГ« Г§Г ГЇГЁГ±Гј {target[3]} {target[4]} ({target[2]}).")
             else:
-                send(vk, uid, "Подтверждать сейчас нечего — активных записей не нашла.", kb_main())
+                send(vk, uid, "ГЏГ®Г¤ГІГўГҐГ°Г¦Г¤Г ГІГј Г±ГҐГ©Г·Г Г± Г­ГҐГ·ГҐГЈГ® В— Г ГЄГІГЁГўГ­Г»Гµ Г§Г ГЇГЁГ±ГҐГ© Г­ГҐ Г­Г ГёГ«Г .", kb_main())
             continue
 
-        if text in ("не смогу", "отменить запись"):
+        if text in ("Г­ГҐ Г±Г¬Г®ГЈГі", "Г®ГІГ¬ГҐГ­ГЁГІГј Г§Г ГЇГЁГ±Гј"):
             my_appts = get_client_appointments(uid)
             if not my_appts:
-                send(vk, uid, "У вас нет будущих записей, отменять нечего.", kb_main())
+                send(vk, uid, "Г“ ГўГ Г± Г­ГҐГІ ГЎГіГ¤ГіГ№ГЁГµ Г§Г ГЇГЁГ±ГҐГ©, Г®ГІГ¬ГҐГ­ГїГІГј Г­ГҐГ·ГҐГЈГ®.", kb_main())
                 continue
             if len(my_appts) == 1:
                 user_data[uid] = {'state': STATE_CLIENT_CANCEL_CONFIRM, 'cancel_row': my_appts[0]}
                 r = my_appts[0]
-                send(vk, uid, f"Ваша запись: {r[2]} — {r[3]} в {r[4]}.\n"
-                              "Точно отменяем? Напишите «да» или «нет».", kb_cancel_only())
+                send(vk, uid, f"Г‚Г ГёГ  Г§Г ГЇГЁГ±Гј: {r[2]} В— {r[3]} Гў {r[4]}.\n"
+                              "Г’Г®Г·Г­Г® Г®ГІГ¬ГҐГ­ГїГҐГ¬? ГЌГ ГЇГЁГёГЁГІГҐ В«Г¤Г В» ГЁГ«ГЁ В«Г­ГҐГІВ».", kb_cancel_only())
             else:
                 user_data[uid] = {'state': STATE_CLIENT_CANCEL_CHOICE,
                                   'cancel_list': my_appts}
-                msg = "У вас несколько записей. Какую отменить?\n"
+                msg = "Г“ ГўГ Г± Г­ГҐГ±ГЄГ®Г«ГјГЄГ® Г§Г ГЇГЁГ±ГҐГ©. ГЉГ ГЄГіГѕ Г®ГІГ¬ГҐГ­ГЁГІГј?\n"
                 for i, r in enumerate(my_appts, start=1):
-                    msg += f"{i}. {r[2]} — {r[3]} в {r[4]}\n"
-                msg += "\nНапишите номер."
+                    msg += f"{i}. {r[2]} В— {r[3]} Гў {r[4]}\n"
+                msg += "\nГЌГ ГЇГЁГёГЁГІГҐ Г­Г®Г¬ГҐГ°."
                 send(vk, uid, msg, kb_cancel_only())
             continue
 
@@ -1129,81 +1129,81 @@ def main():
                     user_data[uid]['cancel_row'] = lst[idx - 1]
                     user_data[uid]['state'] = STATE_CLIENT_CANCEL_CONFIRM
                     r = lst[idx - 1]
-                    send(vk, uid, f"Отменяем {r[2]} — {r[3]} в {r[4]}? Напишите «да» или «нет».", kb_cancel_only())
+                    send(vk, uid, f"ГЋГІГ¬ГҐГ­ГїГҐГ¬ {r[2]} В— {r[3]} Гў {r[4]}? ГЌГ ГЇГЁГёГЁГІГҐ В«Г¤Г В» ГЁГ«ГЁ В«Г­ГҐГІВ».", kb_cancel_only())
                 else:
-                    send(vk, uid, f"Напишите номер от 1 до {len(lst)}.")
+                    send(vk, uid, f"ГЌГ ГЇГЁГёГЁГІГҐ Г­Г®Г¬ГҐГ° Г®ГІ 1 Г¤Г® {len(lst)}.")
             else:
-                send(vk, uid, "Напишите номер записи цифрами или «отмена».")
+                send(vk, uid, "ГЌГ ГЇГЁГёГЁГІГҐ Г­Г®Г¬ГҐГ° Г§Г ГЇГЁГ±ГЁ Г¶ГЁГґГ°Г Г¬ГЁ ГЁГ«ГЁ В«Г®ГІГ¬ГҐГ­Г В».")
             continue
 
         if state == STATE_CLIENT_CANCEL_CONFIRM:
-            if text == "да":
+            if text == "Г¤Г ":
                 r = user_data[uid].get('cancel_row')
                 user_data[uid] = {'state': STATE_START}
                 if r and cancel_appointment(r[3], r[4]):
-                    send(vk, uid, "Запись отменена. Будем ждать вас в другой раз! Напишите «Записаться», когда соберётесь.", kb_main())
+                    send(vk, uid, "Г‡Г ГЇГЁГ±Гј Г®ГІГ¬ГҐГ­ГҐГ­Г . ГЃГіГ¤ГҐГ¬ Г¦Г¤Г ГІГј ГўГ Г± Гў Г¤Г°ГіГЈГ®Г© Г°Г Г§! ГЌГ ГЇГЁГёГЁГІГҐ В«Г‡Г ГЇГЁГ±Г ГІГјГ±ГїВ», ГЄГ®ГЈГ¤Г  Г±Г®ГЎГҐГ°ВёГІГҐГ±Гј.", kb_main())
                     for mid in MASTER_IDS:
                         link = vk_link(uid)
-                        extra = f"\nСтраница: {link}" if link else ""
-                        send(vk, mid, f"? Клиент сам отменил запись:\n{r[0]} ({r[1]})\n"
-                                      f"{r[2]} — {r[3]} в {r[4]}.{extra}\nСлот снова свободен.")
+                        extra = f"\nГ‘ГІГ°Г Г­ГЁГ¶Г : {link}" if link else ""
+                        send(vk, mid, f"? ГЉГ«ГЁГҐГ­ГІ Г±Г Г¬ Г®ГІГ¬ГҐГ­ГЁГ« Г§Г ГЇГЁГ±Гј:\n{r[0]} ({r[1]})\n"
+                                      f"{r[2]} В— {r[3]} Гў {r[4]}.{extra}\nГ‘Г«Г®ГІ Г±Г­Г®ГўГ  Г±ГўГ®ГЎГ®Г¤ГҐГ­.")
                 else:
-                    send(vk, uid, "Не нашла эту запись — возможно, её уже отменили.", kb_main())
-            elif text in ("нет", "отмена"):
+                    send(vk, uid, "ГЌГҐ Г­Г ГёГ«Г  ГЅГІГі Г§Г ГЇГЁГ±Гј В— ГўГ®Г§Г¬Г®Г¦Г­Г®, ГҐВё ГіГ¦ГҐ Г®ГІГ¬ГҐГ­ГЁГ«ГЁ.", kb_main())
+            elif text in ("Г­ГҐГІ", "Г®ГІГ¬ГҐГ­Г "):
                 user_data[uid] = {'state': STATE_START}
-                send(vk, uid, "Хорошо, запись остаётся в силе. До встречи!", kb_main())
+                send(vk, uid, "Г•Г®Г°Г®ГёГ®, Г§Г ГЇГЁГ±Гј Г®Г±ГІГ ВёГІГ±Гї Гў Г±ГЁГ«ГҐ. Г„Г® ГўГ±ГІГ°ГҐГ·ГЁ!", kb_main())
             else:
-                send(vk, uid, "Напишите «да», чтобы отменить, или «нет», чтобы оставить.")
+                send(vk, uid, "ГЌГ ГЇГЁГёГЁГІГҐ В«Г¤Г В», Г·ГІГ®ГЎГ» Г®ГІГ¬ГҐГ­ГЁГІГј, ГЁГ«ГЁ В«Г­ГҐГІВ», Г·ГІГ®ГЎГ» Г®Г±ГІГ ГўГЁГІГј.")
             continue
 
         if uid not in user_data:
             user_data[uid] = {'state': STATE_START}
         state = user_data[uid]['state']
 
-        if text in ("начать", "меню", "привет"):
+        if text in ("Г­Г Г·Г ГІГј", "Г¬ГҐГ­Гѕ", "ГЇГ°ГЁГўГҐГІ"):
             user_data[uid]['state'] = STATE_START
-            send(vk, uid, "Здравствуйте! Я бот для записи.", kb_main())
+            send(vk, uid, "Г‡Г¤Г°Г ГўГ±ГІГўГіГ©ГІГҐ! Гџ ГЎГ®ГІ Г¤Г«Гї Г§Г ГЇГЁГ±ГЁ.", kb_main())
             continue
 
-        if text == "прайс":
+        if text == "ГЇГ°Г Г©Г±":
             services = get_services()
             if not services:
-                send(vk, uid, "Мастер пока не добавил услуги.", kb_main())
+                send(vk, uid, "ГЊГ Г±ГІГҐГ° ГЇГ®ГЄГ  Г­ГҐ Г¤Г®ГЎГ ГўГЁГ« ГіГ±Г«ГіГЈГЁ.", kb_main())
             else:
-                send(vk, uid, "Прайс:\n" + "\n".join(
-                    [f"- {s['name']} - {s['price']}р" for s in services]), kb_main())
+                send(vk, uid, "ГЏГ°Г Г©Г±:\n" + "\n".join(
+                    [f"- {s['name']} - {s['price']}Г°" for s in services]), kb_main())
             continue
 
-        if text == "адрес":
-            send(vk, uid, f"Ждем вас по адресу: {get_address()}", kb_main())
+        if text == "Г Г¤Г°ГҐГ±":
+            send(vk, uid, f"Г†Г¤ГҐГ¬ ГўГ Г± ГЇГ® Г Г¤Г°ГҐГ±Гі: {get_address()}", kb_main())
             continue
 
-        if text == "вопрос мастеру":
+        if text == "ГўГ®ГЇГ°Г®Г± Г¬Г Г±ГІГҐГ°Гі":
             user_data[uid]['state'] = STATE_IN_DIALOG
-            send(vk, uid, "Напишите ваш вопрос:")
+            send(vk, uid, "ГЌГ ГЇГЁГёГЁГІГҐ ГўГ Гё ГўГ®ГЇГ°Г®Г±:")
             continue
 
         if state == STATE_IN_DIALOG:
             pending_questions.append({'client': uid, 'text': raw_text})
             qnum = len(pending_questions)
             link = vk_link(uid)
-            extra = f"\nСтраница клиента: {link}" if link else ""
+            extra = f"\nГ‘ГІГ°Г Г­ГЁГ¶Г  ГЄГ«ГЁГҐГ­ГІГ : {link}" if link else ""
             for mid in MASTER_IDS:
-                send(vk, mid, f"НОВЫЙ ВОПРОС #{qnum} от клиента (ID: {uid}).{extra}\n"
-                              f"Чтобы ответить, напишите: ответ {qnum} и текст ответа",
+                send(vk, mid, f"ГЌГЋГ‚Г›Г‰ Г‚ГЋГЏГђГЋГ‘ #{qnum} Г®ГІ ГЄГ«ГЁГҐГ­ГІГ  (ID: {uid}).{extra}\n"
+                              f"Г—ГІГ®ГЎГ» Г®ГІГўГҐГІГЁГІГј, Г­Г ГЇГЁГёГЁГІГҐ: Г®ГІГўГҐГІ {qnum} ГЁ ГІГҐГЄГ±ГІ Г®ГІГўГҐГІГ ",
                      forward_messages=event.message_id)
-            send(vk, uid, "Передала вопрос мастеру. Ответ придёт сюда же. Ждите ответа.", kb_main())
+            send(vk, uid, "ГЏГҐГ°ГҐГ¤Г Г«Г  ГўГ®ГЇГ°Г®Г± Г¬Г Г±ГІГҐГ°Гі. ГЋГІГўГҐГІ ГЇГ°ГЁГ¤ВёГІ Г±ГѕГ¤Г  Г¦ГҐ. Г†Г¤ГЁГІГҐ Г®ГІГўГҐГІГ .", kb_main())
             user_data[uid]['state'] = STATE_START
             continue
 
         if state == STATE_START:
-            if "записаться" in text:
+            if "Г§Г ГЇГЁГ±Г ГІГјГ±Гї" in text:
                 services = get_services()
                 if not services:
-                    send(vk, uid, "Мастер пока не добавил услуги.")
+                    send(vk, uid, "ГЊГ Г±ГІГҐГ° ГЇГ®ГЄГ  Г­ГҐ Г¤Г®ГЎГ ГўГЁГ« ГіГ±Г«ГіГЈГЁ.")
                 else:
                     user_data[uid]['state'] = STATE_AWAITING_SERVICE
-                    send(vk, uid, "Выберите услугу:", kb_services(services))
+                    send(vk, uid, "Г‚Г»ГЎГҐГ°ГЁГІГҐ ГіГ±Г«ГіГЈГі:", kb_services(services))
 
         elif state == STATE_AWAITING_SERVICE:
             chosen_service = None
@@ -1220,60 +1220,60 @@ def main():
                 dates_msg = build_dates_message()
                 if dates_msg:
                     user_data[uid]['state'] = STATE_AWAITING_DATE
-                    send(vk, uid, f"Выбрано: {chosen_service}.\n\n{dates_msg}", kb_cancel_only())
+                    send(vk, uid, f"Г‚Г»ГЎГ°Г Г­Г®: {chosen_service}.\n\n{dates_msg}", kb_cancel_only())
                 else:
                     user_data[uid]['state'] = STATE_START
-                    send(vk, uid, "Свободных дат пока нет. Попробуйте позже.", kb_main())
+                    send(vk, uid, "Г‘ГўГ®ГЎГ®Г¤Г­Г»Гµ Г¤Г ГІ ГЇГ®ГЄГ  Г­ГҐГІ. ГЏГ®ГЇГ°Г®ГЎГіГ©ГІГҐ ГЇГ®Г§Г¦ГҐ.", kb_main())
             else:
-                send(vk, uid, "Пожалуйста, выберите услугу из кнопок.", kb_services(get_services()))
+                send(vk, uid, "ГЏГ®Г¦Г Г«ГіГ©Г±ГІГ , ГўГ»ГЎГҐГ°ГЁГІГҐ ГіГ±Г«ГіГЈГі ГЁГ§ ГЄГ­Г®ГЇГ®ГЄ.", kb_services(get_services()))
 
         elif state == STATE_AWAITING_DATE:
             norm = normalize_date(raw_text)
 
             if not norm:
                 dates_msg = build_dates_message()
-                msg = "Не поняла дату. Напишите её цифрами, например 05.12.2026."
+                msg = "ГЌГҐ ГЇГ®Г­ГїГ«Г  Г¤Г ГІГі. ГЌГ ГЇГЁГёГЁГІГҐ ГҐВё Г¶ГЁГґГ°Г Г¬ГЁ, Г­Г ГЇГ°ГЁГ¬ГҐГ° 05.12.2026."
                 if dates_msg:
                     send(vk, uid, msg + "\n\n" + dates_msg, kb_cancel_only())
                 else:
                     user_data[uid]['state'] = STATE_START
-                    send(vk, uid, "Свободных дат пока нет.", kb_main())
+                    send(vk, uid, "Г‘ГўГ®ГЎГ®Г¤Г­Г»Гµ Г¤Г ГІ ГЇГ®ГЄГ  Г­ГҐГІ.", kb_main())
                 continue
 
             if norm < datetime.now().strftime("%d.%m.%Y"):
                 dates_msg = build_dates_message()
-                msg = f"Дата {norm} уже прошла. Выберите будущую дату из списка:"
+                msg = f"Г„Г ГІГ  {norm} ГіГ¦ГҐ ГЇГ°Г®ГёГ«Г . Г‚Г»ГЎГҐГ°ГЁГІГҐ ГЎГіГ¤ГіГ№ГіГѕ Г¤Г ГІГі ГЁГ§ Г±ГЇГЁГ±ГЄГ :"
                 if dates_msg:
                     send(vk, uid, msg + "\n\n" + dates_msg, kb_cancel_only())
                 else:
                     user_data[uid]['state'] = STATE_START
-                    send(vk, uid, "Свободных дат в будущем пока нет.", kb_main())
+                    send(vk, uid, "Г‘ГўГ®ГЎГ®Г¤Г­Г»Гµ Г¤Г ГІ Гў ГЎГіГ¤ГіГ№ГҐГ¬ ГЇГ®ГЄГ  Г­ГҐГІ.", kb_main())
                 continue
 
             if norm not in master_schedule:
                 dates_msg = build_dates_message()
-                msg = "Такой даты нет в графике мастера. Выберите из списка:"
+                msg = "Г’Г ГЄГ®Г© Г¤Г ГІГ» Г­ГҐГІ Гў ГЈГ°Г ГґГЁГЄГҐ Г¬Г Г±ГІГҐГ°Г . Г‚Г»ГЎГҐГ°ГЁГІГҐ ГЁГ§ Г±ГЇГЁГ±ГЄГ :"
                 if dates_msg:
                     send(vk, uid, msg + "\n\n" + dates_msg, kb_cancel_only())
                 else:
                     user_data[uid]['state'] = STATE_START
-                    send(vk, uid, "Свободных дат в будущем пока нет.", kb_main())
+                    send(vk, uid, "Г‘ГўГ®ГЎГ®Г¤Г­Г»Гµ Г¤Г ГІ Гў ГЎГіГ¤ГіГ№ГҐГ¬ ГЇГ®ГЄГ  Г­ГҐГІ.", kb_main())
                 continue
 
             free = get_free_times(norm)
             if not free:
                 dates_msg = build_dates_message()
-                msg = f"На {norm} всё занято. Выберите другую дату:"
+                msg = f"ГЌГ  {norm} ГўГ±Вё Г§Г Г­ГїГІГ®. Г‚Г»ГЎГҐГ°ГЁГІГҐ Г¤Г°ГіГЈГіГѕ Г¤Г ГІГі:"
                 if dates_msg:
                     send(vk, uid, msg + "\n\n" + dates_msg, kb_cancel_only())
                 else:
                     user_data[uid]['state'] = STATE_START
-                    send(vk, uid, "Свободных дат в будущем пока нет.", kb_main())
+                    send(vk, uid, "Г‘ГўГ®ГЎГ®Г¤Г­Г»Гµ Г¤Г ГІ Гў ГЎГіГ¤ГіГ№ГҐГ¬ ГЇГ®ГЄГ  Г­ГҐГІ.", kb_main())
                 continue
 
             user_data[uid]['date'] = norm
             user_data[uid]['state'] = STATE_AWAITING_TIME
-            send(vk, uid, f"Дата: {norm}. Выберите время:", kb_times(norm))
+            send(vk, uid, f"Г„Г ГІГ : {norm}. Г‚Г»ГЎГҐГ°ГЁГІГҐ ГўГ°ГҐГ¬Гї:", kb_times(norm))
 
         elif state == STATE_AWAITING_TIME:
             chosen_time = None
@@ -1286,16 +1286,16 @@ def main():
                 if chosen_time in free:
                     user_data[uid]['time'] = chosen_time
                     user_data[uid]['state'] = STATE_AWAITING_NAME
-                    send(vk, uid, f"Выбрано {chosen_time}.\nВаше имя:")
+                    send(vk, uid, f"Г‚Г»ГЎГ°Г Г­Г® {chosen_time}.\nГ‚Г ГёГҐ ГЁГ¬Гї:")
                 else:
-                    send(vk, uid, "Это время уже занято. Выберите другое:", kb_times(user_data[uid]['date']))
+                    send(vk, uid, "ГќГІГ® ГўГ°ГҐГ¬Гї ГіГ¦ГҐ Г§Г Г­ГїГІГ®. Г‚Г»ГЎГҐГ°ГЁГІГҐ Г¤Г°ГіГЈГ®ГҐ:", kb_times(user_data[uid]['date']))
             else:
-                send(vk, uid, "Выберите время из кнопок.", kb_times(user_data[uid]['date']))
+                send(vk, uid, "Г‚Г»ГЎГҐГ°ГЁГІГҐ ГўГ°ГҐГ¬Гї ГЁГ§ ГЄГ­Г®ГЇГ®ГЄ.", kb_times(user_data[uid]['date']))
 
         elif state == STATE_AWAITING_NAME:
             user_data[uid]['name'] = raw_text
             user_data[uid]['state'] = STATE_AWAITING_PHONE
-            send(vk, uid, f"Приятно познакомиться, {raw_text}!\nВаш телефон:")
+            send(vk, uid, f"ГЏГ°ГЁГїГІГ­Г® ГЇГ®Г§Г­Г ГЄГ®Г¬ГЁГІГјГ±Гї, {raw_text}!\nГ‚Г Гё ГІГҐГ«ГҐГґГ®Г­:")
 
         elif state == STATE_AWAITING_PHONE:
             user_data[uid]['phone'] = raw_text
@@ -1304,16 +1304,16 @@ def main():
             save_appointment(data)
             addr = get_address()
             send(vk, uid,
-                 f"Спасибо! Вы записаны:\nУслуга: {data['service']}\nДата: {data['date']}\n"
-                 f"Время: {data['time']}\n\nАдрес: {addr}\n\n"
-                 f"За сутки до визита пришлю напоминание — просто ответьте «+», чтобы подтвердить.",
+                 f"Г‘ГЇГ Г±ГЁГЎГ®! Г‚Г» Г§Г ГЇГЁГ±Г Г­Г»:\nГ“Г±Г«ГіГЈГ : {data['service']}\nГ„Г ГІГ : {data['date']}\n"
+                 f"Г‚Г°ГҐГ¬Гї: {data['time']}\n\nГЂГ¤Г°ГҐГ±: {addr}\n\n"
+                 f"Г‡Г  Г±ГіГІГЄГЁ Г¤Г® ГўГЁГ§ГЁГІГ  ГЇГ°ГЁГёГ«Гѕ Г­Г ГЇГ®Г¬ГЁГ­Г Г­ГЁГҐ В— ГЇГ°Г®Г±ГІГ® Г®ГІГўГҐГІГјГІГҐ В«+В», Г·ГІГ®ГЎГ» ГЇГ®Г¤ГІГўГҐГ°Г¤ГЁГІГј.",
                  kb_main())
             link = vk_link(uid)
             for mid in MASTER_IDS:
-                msg = f"НОВАЯ ЗАПИСЬ!\n{data['name']} ({data['phone']})\n" \
-                      f"{data['service']} - {data['date']} в {data['time']}"
+                msg = f"ГЌГЋГ‚ГЂГџ Г‡ГЂГЏГ€Г‘Гњ!\n{data['name']} ({data['phone']})\n" \
+                      f"{data['service']} - {data['date']} Гў {data['time']}"
                 if link:
-                    msg += f"\nСтраница: {link}"
+                    msg += f"\nГ‘ГІГ°Г Г­ГЁГ¶Г : {link}"
                 send(vk, mid, msg)
             user_data[uid]['state'] = STATE_START
 
